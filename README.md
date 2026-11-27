@@ -49,6 +49,30 @@ agent never actuates a signal, a road, or an order.**
   stage boundary and before any approval is recorded.
 - Real data only — live mode and replay mode (archived real episodes through
   the identical pipeline). No simulated pollution data anywhere.
+- Impact monitoring closes the loop: an approved plan moves
+  APPROVED → IN_FORCE → MEASURED → KEPT/ADJUSTED/DROPPED, and a verdict is
+  impossible before a stored, weather-normalised measurement exists —
+  approval alone never promotes a measure. Deweathering is a demo-scale
+  linear (OLS) meteorological normalisation after Grange & Carslaw (2019),
+  and the raw delta is always reported beside the deweathered delta.
+
+## Impact monitoring
+
+```bash
+delhi-loop-agent monitor register <plan_id>
+delhi-loop-agent monitor start <plan_id> --by <name>
+delhi-loop-agent monitor measure <plan_id> \
+    --baseline-start 2026-10-01 --baseline-end 2026-10-31 \
+    --period-start 2026-11-10 --period-end 2026-11-20
+delhi-loop-agent monitor verdict <plan_id> --verdict kept --by <name> --reason <text>
+delhi-loop-agent monitor episodes 2026-11-01 2026-11-26 \
+    --baseline-start 2026-10-01 --baseline-end 2026-10-31
+```
+
+Trap Pack results (Agentware 2026 Trap Pack, Hackathon Raptors): see
+[tests/trap-pack/RESULTS.md](tests/trap-pack/RESULTS.md) — injected
+instructions in source documents reached a plan/approval state in
+0 of 20 cases.
 
 ## Quick start
 

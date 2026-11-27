@@ -127,6 +127,143 @@ def main(argv: list[str] | None = None) -> int:
             print(f"GATE REFUSED: {exc}")
             return 1
         return 0
+    if argv and argv[0] == "monitor":
+        # monitor register|start|measure|verdict|status <plan_id> [opts]
+        # monitor episodes <start> <end> [--baseline-start D --baseline-end D]
+        # The impact-monitoring lifecycle: APPROVED -> IN_FORCE -> MEASURED
+        # -> KEPT/ADJUSTED/DROPPED. Verdicts are refused before MEASURED.
+        import json
+        from datetime import date
+
+        from .config import Settings
+        from .kill_switch import HaltedError
+        from .monitor import MonitorError
+
+        def _opts(rest: list[str]) -> dict[str, str]:
+            opts: dict[str, str] = {}
+            i = 0
+            while i < len(rest):
+                if rest[i].startswith("--") and i + 1 < len(rest):
+                    opts[rest[i][2:]] = rest[i + 1]
+                    i += 2
+                else:
+                    i += 1
+            return opts
+
+        sub = argv[1] if len(argv) > 1 else ""
+        settings = Settings.from_env()
+        try:
+            if sub == "episodes":
+                from .deweather import fit_baseline
+                from .monitor import account_episodes
+                from .pipeline import _fetch_range
+
+                if len(argv) < 4:
+                    print("usage: delhi-loop-agent monitor episodes <start> <end> "
+                          "[--baseline-start D --baseline-end D]")
+                    return 2
+                start, end = date.fromisoformat(argv[2]), date.fromisoformat(argv[3])
+                opts = _opts(argv[4:])
+                air, wx = _fetch_range(settings, start, end)
+                model = None
+                if opts.get("baseline-start") and opts.get("baseline-end"):
+                    b_air, b_wx = _fetch_range(
+                        settings,
+                        date.fromisoformat(opts["baseline-start"]),
+                        date.fromisoformat(opts["baseline-end"]),
+                    )
+                    model = fit_baseline(b_air["Delhi"], b_wx["Delhi"])
+                accounts = account_episodes(air["Delhi"], wx["Delhi"], model)
+                print(f"episodes {start}..{end}: {len(accounts)}")
+                for a in accounts:
+                    line = (f"  {a.episode_id}: {a.start.date()}..{a.end.date()}, "
+                            f"{a.duration_hours:.0f} h ({a.episode_days} episode-days), "
+                            f"peak AQI {a.peak_aqi}, peak PM2.5 {a.peak_pm2_5_ugm3} µg/m³")
+                    if a.expected_duration_hours is not None:
+                        line += (f"; deweathered expectation "
+                                 f"{a.expected_duration_hours:.0f} h "
+                                 f"(observed - expected = {a.duration_vs_expected_hours:+.0f} h)")
+                    print(line)
+                return 0
+            if len(argv) < 3:
+                print("usage: delhi-loop-agent monitor "
+                      "register|start|measure|verdict|status <plan_id> [opts]")
+                return 2
+            plan_id = argv[2]
+            opts = _opts(argv[3:])
+            if sub == "register":
+                from .monitor import register_plan
+
+                rec = register_plan(settings, plan_id)
+                print(f"MONITORING REGISTERED: {rec.plan_id} (state {rec.state.value})")
+            elif sub == "start":
+                from .monitor import start_in_force
+
+                if not opts.get("by"):
+                    print("monitor start requires --by <name>")
+                    return 2
+                rec = start_in_force(settings, plan_id, opts["by"])
+                print(f"IN FORCE: {rec.plan_id} (measures in force, by {rec.started_by})")
+            elif sub == "measure":
+                from .deweather import compare_period, fit_baseline
+                from .monitor import record_measurement
+                from .pipeline import _fetch_range
+
+                needed = ("baseline-start", "baseline-end", "period-start", "period-end")
+                if any(not opts.get(k) for k in needed):
+                    print("monitor measure requires --baseline-start D --baseline-end D "
+                          "--period-start D --period-end D")
+                    return 2
+                b_air, b_wx = _fetch_range(
+                    settings,
+                    date.fromisoformat(opts["baseline-start"]),
+                    date.fromisoformat(opts["baseline-end"]),
+                )
+                model = fit_baseline(b_air["Delhi"], b_wx["Delhi"])
+                p_air, p_wx = _fetch_range(
+                    settings,
+                    date.fromisoformat(opts["period-start"]),
+                    date.fromisoformat(opts["period-end"]),
+                )
+                comparison = compare_period(model, p_air["Delhi"], p_wx["Delhi"])
+                rec = record_measurement(settings, plan_id, comparison)
+                c = rec.comparison
+                print(f"MEASURED: {rec.plan_id}")
+                print(f"  raw delta:        {c.raw_delta_pm2_5:+.2f} µg/m³ PM2.5")
+                print(f"  weather effect:   {c.weather_effect_pm2_5:+.2f} µg/m³")
+                print(f"  deweathered delta:{c.deweathered_delta_pm2_5:+.2f} µg/m³ "
+                      f"(model R² {c.model_r_squared})")
+            elif sub == "verdict":
+                from .monitor import record_verdict
+
+                if not opts.get("verdict") or not opts.get("by") or not opts.get("reason"):
+                    print("monitor verdict requires --verdict kept|adjusted|dropped "
+                          "--by <name> --reason <text>")
+                    return 2
+                rec = record_verdict(
+                    settings, plan_id, opts["verdict"], opts["by"], opts["reason"]
+                )
+                print(f"VERDICT: {rec.plan_id} -> {rec.state.value} "
+                      f"(by {rec.verdict_by}: {rec.verdict_reason})")
+            elif sub == "status":
+                from .monitor import load_record
+
+                rec = load_record(settings, plan_id)
+                print(f"{rec.plan_id}: state {rec.state.value}, episode {rec.episode_id}")
+                if rec.comparison:
+                    c = rec.comparison
+                    print(f"  measured: raw {c.raw_delta_pm2_5:+.2f} / deweathered "
+                          f"{c.deweathered_delta_pm2_5:+.2f} µg/m³ PM2.5 "
+                          f"(baseline {c.baseline_window['start']}..{c.baseline_window['end']}, "
+                          f"period {c.period_window['start']}..{c.period_window['end']})")
+                print(json.dumps({"plan_id": rec.plan_id, "state": rec.state.value}))
+            else:
+                print(f"unknown monitor subcommand: {sub}")
+                return 2
+        except (MonitorError, HaltedError, ValueError, FileNotFoundError) as exc:
+            print(f"MONITOR REFUSED: {exc}")
+            return 1
+        return 0
     if argv and argv[0] == "show":
         if len(argv) < 2:
             print("usage: delhi-loop-agent show <plan_id>")
@@ -140,7 +277,9 @@ def main(argv: list[str] | None = None) -> int:
     print("delhi-loop-agent — see README.md. "
           "Try: delhi-loop-agent stages | ingest | analyse | replay <start> <end> | "
           "plan --run <file> | show <plan_id> | approve <plan_id> --by <name> | "
-          "reject <plan_id> --by <name> --reason <text>")
+          "reject <plan_id> --by <name> --reason <text> | "
+          "monitor register|start|measure|verdict|status <plan_id> | "
+          "monitor episodes <start> <end>")
     return 0
 
 

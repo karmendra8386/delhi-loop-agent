@@ -152,6 +152,18 @@ def main(argv: list[str] | None = None) -> int:
 
         sub = argv[1] if len(argv) > 1 else ""
         settings = Settings.from_env()
+        if sub == "serve":
+            # monitor serve [--port 8765] — the local web monitor
+            # (localhost only; see webmonitor.py). Read-only except the
+            # plan decision forms, which call the same gate functions
+            # as the approve/reject commands above.
+            from .webmonitor import run_server
+
+            opts = _opts(argv[2:])
+            port = int(opts.get("port", "8765"))
+            print(f"Delhi Loop Agent monitor: http://127.0.0.1:{port}/  (Ctrl+C to stop)")
+            run_server(settings, host="127.0.0.1", port=port)
+            return 0
         try:
             if sub == "episodes":
                 from .deweather import fit_baseline
@@ -187,7 +199,8 @@ def main(argv: list[str] | None = None) -> int:
                 return 0
             if len(argv) < 3:
                 print("usage: delhi-loop-agent monitor "
-                      "register|start|measure|verdict|status <plan_id> [opts]")
+                      "register|start|measure|verdict|status <plan_id> [opts] | "
+                      "monitor serve [--port 8765] | monitor episodes <start> <end>")
                 return 2
             plan_id = argv[2]
             opts = _opts(argv[3:])
@@ -279,7 +292,7 @@ def main(argv: list[str] | None = None) -> int:
           "plan --run <file> | show <plan_id> | approve <plan_id> --by <name> | "
           "reject <plan_id> --by <name> --reason <text> | "
           "monitor register|start|measure|verdict|status <plan_id> | "
-          "monitor episodes <start> <end>")
+          "monitor episodes <start> <end> | monitor serve [--port 8765]")
     return 0
 
 

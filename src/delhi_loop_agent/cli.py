@@ -31,7 +31,35 @@ def main(argv: list[str] | None = None) -> int:
                   f"BLH={row['boundary_layer_height_m']} m, precip={row['precipitation_mm']} mm")
         print(json.dumps({"persisted_under": "data/"}, indent=2))
         return 0
-    print("delhi-loop-agent — see README.md. Try: delhi-loop-agent stages | ingest")
+    if argv and argv[0] == "analyse":
+        import json
+
+        from .config import Settings
+        from .pipeline import format_report, run_live
+
+        out = run_live(Settings.from_env())
+        print(format_report(out))
+        print(json.dumps({"run_file": out.get("run_file")}))
+        return 0
+    if argv and argv[0] == "replay":
+        # replay YYYY-MM-DD YYYY-MM-DD — historical window, identical pipeline
+        from datetime import date
+
+        from .config import Settings
+        from .pipeline import run_replay
+
+        start = date.fromisoformat(argv[1])
+        end = date.fromisoformat(argv[2])
+        out = run_replay(Settings.from_env(), start, end)
+        print(f"replay {start}..{end}: {out['episodes_found']} episode(s)")
+        for e in out["episodes"]:
+            print(f"  {e['episode_id']}: AQI {e['cpcb_aqi_24h']} ({e['aqi_band']}), "
+                  f"GRAP {e['grap_stage']}, persistence {e['persistence_hours']} h, "
+                  f"detected {e['detected_at']}")
+        print(f"run file: {out['run_file']}")
+        return 0
+    print("delhi-loop-agent — see README.md. "
+          "Try: delhi-loop-agent stages | ingest | analyse | replay <start> <end>")
     return 0
 
 

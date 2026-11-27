@@ -25,5 +25,8 @@ delhi-loop-agent = "delhi_loop_agent.cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+delhi_loop_agent = ["data/*.json"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

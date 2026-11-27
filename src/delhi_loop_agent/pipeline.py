@@ -1,0 +1,138 @@
+"""Pipeline: fetch -> detect -> attribute, for live data or a replay window.
+
+Live mode pulls the recent hourly CAMS + weather series for all five NCR
+cities. Replay mode pulls an explicit historical date range through the
+same adapters (Open-Meteo air-quality history + weather archive) and runs
+the identical detector + attribution code — no simulated data anywhere.
+
+Outputs (episode + attribution JSON) are persisted under data/runs/ and
+recorded in the audit trail.
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+from .adapters.base import MissingKeyError
+from .adapters.firms import FirmsAdapter
+from .adapters.openmeteo_air import OpenMeteoAirAdapter
+from .adapters.openmeteo_weather import OpenMeteoWeatherAdapter
+from .attribution import attribute_episode
+from .audit import AuditTrail
+from .config import Settings
+from .detector import detect_latest, scan_episodes
+from .schemas import NCR_CITIES, Episode
+
+
+def _fetch_live(settings: Settings):
+    air_ad = OpenMeteoAirAdapter(settings.data_dir)
+    wx_ad = OpenMeteoWeatherAdapter(settings.data_dir)
+    air = {c.name: air_ad.fetch_hourly(c) for c in NCR_CITIES}
+    wx = {c.name: wx_ad.fetch_hourly(c) for c in NCR_CITIES}
+    return air, wx
+
+
+def _fetch_range(settings: Settings, start: date, end: date):
+    air_ad = OpenMeteoAirAdapter(settings.data_dir)
+    wx_ad = OpenMeteoWeatherAdapter(settings.data_dir)
+    air = {c.name: air_ad.fetch_range(c, start, end) for c in NCR_CITIES}
+    wx = {c.name: wx_ad.fetch_archive(c, start, end) for c in NCR_CITIES}
+    return air, wx
+
+
+def _fetch_fires(settings: Settings):
+    try:
+        return FirmsAdapter(settings).fetch_fire_counts(days=1)
+    except MissingKeyError:
+        return None  # the fires check reports NO_DATA — never a guess
+
+
+def _persist_run(settings: Settings, kind: str, payload: dict) -> Path:
+    out_dir = Path(settings.data_dir) / "runs"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    path = out_dir / f"{stamp}_{kind}.json"
+    path.write_text(json.dumps(payload, indent=2, default=str), encoding="utf-8")
+    return path
+
+
+def run_live(settings: Settings) -> dict:
+    air, wx = _fetch_live(settings)
+    fires = _fetch_fires(settings)
+    episode = detect_latest(air["Delhi"])
+    audit = AuditTrail(Path(settings.audit_dir) / "audit.jsonl")
+    out: dict = {"mode": "live", "episode": None, "attribution": None}
+    if episode is None:
+        audit.record("detection_none", {"mode": "live"})
+        out["note"] = "No episode at the current tail of the series."
+        return out
+    attribution = attribute_episode(episode, air, wx, fires)
+    audit.record("episode_detected", episode.model_dump(mode="json"))
+    audit.record("attribution_completed", {
+        "episode_id": episode.episode_id,
+        "top": attribution.hypotheses[0].cause.value if attribution.hypotheses else None,
+        "separable": attribution.top_two_separable,
+    })
+    out["episode"] = episode.model_dump(mode="json")
+    out["attribution"] = attribution.model_dump(mode="json")
+    out["run_file"] = str(_persist_run(settings, "live", out))
+    return out
+
+
+def run_replay(settings: Settings, start: date, end: date) -> dict:
+    air, wx = _fetch_range(settings, start, end)
+    episodes: list[Episode] = scan_episodes(air["Delhi"])
+    audit = AuditTrail(Path(settings.audit_dir) / "audit.jsonl")
+    audit.record("replay_scanned", {
+        "start": start.isoformat(), "end": end.isoformat(),
+        "episodes": len(episodes),
+    })
+    out: dict = {
+        "mode": "replay",
+        "window": {"start": start.isoformat(), "end": end.isoformat()},
+        "episodes_found": len(episodes),
+        "episodes": [e.model_dump(mode="json") for e in episodes],
+    }
+    if episodes:
+        peak = max(episodes, key=lambda e: e.cpcb_aqi_24h)
+        attribution = attribute_episode(peak, air, wx, None)
+        out["peak_episode_attribution"] = attribution.model_dump(mode="json")
+        audit.record("replay_peak_attributed", {"episode_id": peak.episode_id})
+    out["run_file"] = str(_persist_run(settings, "replay", out))
+    return out
+
+
+def format_report(out: dict) -> str:
+    """Plain-language report of a live run, for the console / demo."""
+    lines: list[str] = []
+    ep = out.get("episode")
+    if ep is None:
+        return out.get("note", "No episode detected.")
+    lines.append(f"EPISODE {ep['episode_id']} — {ep['city_cluster']}")
+    lines.append(
+        f"CPCB AQI (24-h rolling): {ep['cpcb_aqi_24h']} ({ep['aqi_band']}), "
+        f"GRAP stage {ep['grap_stage']}, persistence {ep['persistence_hours']} h, "
+        f"rate of rise {ep['rate_of_rise_aqi_per_6h']} AQI/6h, "
+        f"PM2.5 now {ep['current_pm2_5_ugm3']} µg/m³, peak {ep['peak_pm2_5_ugm3']} µg/m³")
+    at = out.get("attribution") or {}
+    amp = at.get("amplifier") or {}
+    if amp:
+        lines.append(f"\nWEATHER AMPLIFIER (not a cause) — severity {amp.get('severity')}")
+        for f in amp.get("factors", []):
+            lines.append(f"  · {f}")
+    lines.append("\nSIGNAL CHECKS")
+    for r in at.get("signal_results", []):
+        lines.append(f"  [{r['status']}] {r['cause']} ({r['check']}): {r['finding']}")
+        if r.get("limitation"):
+            lines.append(f"      limitation: {r['limitation']}")
+    lines.append("\nRANKED HYPOTHESES (signals decide; priors inform)")
+    for h in at.get("hypotheses", []):
+        lines.append(f"  #{h['rank']} {h['cause']} — score {h['score']}")
+        for e in h.get("evidence", []):
+            lines.append(f"      evidence: {e['finding']}")
+        for c in h.get("counter_evidence", []):
+            lines.append(f"      counter: {c}")
+    lines.append(f"\nMARGIN: {at.get('margin_note')}")
+    return "\n".join(lines)

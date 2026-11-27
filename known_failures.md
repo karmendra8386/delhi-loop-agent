@@ -27,13 +27,24 @@ output says so too.
    data, and it is stated, not hidden.)
 
 3. **Stubble burning and waste burning are unassessed until keys
-   exist.** The stubble check needs NASA FIRMS (`FIRMS_MAP_KEY`) and
-   the waste-burning check needs OpenAQ station night series
+   exist — keys set 2026-11-27, both now assessed (update below).**
+   The stubble check needs NASA FIRMS (`FIRMS_MAP_KEY`) and the
+   waste-burning check needs OpenAQ station night series
    (`OPENAQ_API_KEY`). Without them those causes return `NO_DATA` and
    appear in every attribution's open caveats as *unassessed, not
-   absent* — in the Nov 27, 2026 live run, stubble burning carried a
-   seasonal prior of 0.55 and still could not be assessed. The keys
-   are free (SETUP-KEYS.md); the gap is setup, not design.
+   absent* — in the first Nov 27, 2026 live run, stubble burning
+   carried a seasonal prior of 0.55 and still could not be assessed.
+   The keys are free (SETUP-KEYS.md); the gap was setup, not design.
+   **Update (2026-11-27, later the same day):** both keys were set in
+   this deployment and station data was wired into the analysis, so
+   both causes are now assessed. In the keyed live run, FIRMS
+   returned 0 fire detections over Punjab+Haryana in 24 h, so stubble
+   burning ranked #4 (0.168) on its seasonal prior alone with the
+   signal not supported; the waste-burning check consumed night
+   series from 12 OpenAQ stations and found no localised spikes (the
+   night rise was uniform — trapping, not burning), ranking #6
+   (0.13), also not supported. The unkeyed behaviour is unchanged:
+   without keys, both causes still return `NO_DATA`.
 
 4. **CAMS grid values are shared across NCR cities.** Neighbouring
    cities' CAMS series draw on overlapping grid cells, so the five

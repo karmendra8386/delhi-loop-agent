@@ -14,7 +14,7 @@
 | HTTP | httpx (feed adapters, one per source, replaceable) |
 | Web monitor | FastAPI 0.165 + uvicorn 0.54, server-rendered HTML, localhost only (`webmonitor.py`) |
 | Storage | Local files only: JSON plan store + monitor records under `data/`, append-only hash-chained JSONL audit trail under `audit/` |
-| Tests | pytest (57 tests) |
+| Tests | pytest (72 tests) |
 
 ## Model declaration (exact)
 
@@ -38,9 +38,9 @@ depends on it.
 | --- | --- | --- |
 | Open-Meteo Air Quality (CAMS) | Hourly PM2.5/PM10/NO₂/SO₂/dust/AQI for Delhi + 4 NCR cities; historical range pulls for replay | **None (keyless)** |
 | Open-Meteo weather + archive | Temperature, wind, boundary-layer height, humidity; archive for replay/deweathering | **None (keyless)** |
-| OpenAQ v3 (CPCB/DPCC stations) | Station-level readings — the station-truth layer | Free key: `OPENAQ_API_KEY` (see SETUP-KEYS.md) |
+| OpenAQ v3 (CPCB/DPCC stations) | Station-level readings — the station-truth layer; station night series feed the waste-burning check and station SO₂ corroborates the industry check | Free key: `OPENAQ_API_KEY` (see SETUP-KEYS.md) |
 | NASA FIRMS | Active-fire detections (stubble-burning check) | Free key: `FIRMS_MAP_KEY` |
-| WAQI (aqicn) | Station cross-check / gap filling | Free token: `WAQI_TOKEN` |
+| WAQI (aqicn) | Station cross-check / gap filling — **not yet active in this deployment** (token pending) | Free token: `WAQI_TOKEN` |
 | Published record (bundled priors) | TERI–ARAI, CAQM synthesis, IITM DSS readings, Rouse Avenue supersite findings — cited priors, not polled | n/a |
 
 Keyed adapters **refuse loudly** when their key is missing, and the

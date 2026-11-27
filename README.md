@@ -51,7 +51,8 @@ known_failures.md §7.)
   narrative call (screening, budget cap) — currently inactive.
 - Feed adapters, one per source and replaceable: Open-Meteo weather +
   Air Quality/CAMS (**keyless**), OpenAQ (CPCB/DPCC stations), NASA
-  FIRMS, WAQI (free keys — [SETUP-KEYS.md](SETUP-KEYS.md)). Keyed
+  FIRMS, WAQI (free keys — [SETUP-KEYS.md](SETUP-KEYS.md); WAQI is an
+  optional cross-check, not yet active). Keyed
   adapters refuse loudly when a key is missing; the affected cause is
   reported *unassessed*, never guessed.
 - Append-only, hash-chained audit trail; a kill switch is checked at
@@ -77,11 +78,13 @@ cd delhi-loop-agent
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 
-# 1. Test suite (57 tests)
+# 1. Test suite (72 tests)
 pytest
 
 # 2. Live analysis — pulls the current CAMS + weather series for
-#    Delhi + NCR, detects the latest episode, attributes its causes
+#    Delhi + NCR (with keys set, also OpenAQ station series and
+#    FIRMS fire detections), detects the latest episode, attributes
+#    its causes
 delhi-loop-agent analyse
 
 # 3. Draft a strategic plan from that run and submit it for approval
@@ -121,12 +124,12 @@ and refused decisions are recorded `NOT_EXECUTED` in the audit trail.
 
 | # | Item | Result so far |
 | --- | --- | --- |
-| 1 | Live attribution | **Run 2026-11-27:** episode AQI 345.7 (Very Poor, GRAP II, 68 h persistence). Traffic ranked #1 (score 0.96) over industry (0.62) — margin 0.34, separable. Stubble burning + waste burning reported **NO_DATA** (FIRMS/OpenAQ keys not yet set): unassessed, not absent. Weather amplifier severity 0.98 (10 m boundary layer, calm wind). |
+| 1 | Live attribution | **Run 2026-11-27 (keyed):** episode AQI 345.7 (Very Poor, GRAP II, 68 h persistence). Traffic ranked #1 (score 0.96) over industry (0.62) — margin 0.34, separable; industry corroborated by OpenAQ station SO₂ (median 47 µg/m³ across 8 CPCB/DPCC stations vs CAMS grid 84 µg/m³). Stubble burning assessed via FIRMS: 0 detections over Punjab+Haryana in 24 h — ranked #4 (0.17) on its seasonal prior alone, signal not supported. Waste burning assessed from 12 OpenAQ stations' night series: not supported (uniform night rise = trapping, not localised spikes) — ranked #6 (0.13). Weather amplifier severity 0.93 (15 m boundary layer, 1 km/h wind). (The earlier same-day unkeyed run reported stubble + waste burning **NO_DATA** — unassessed, not absent.) |
 | 2 | Attribution replay vs published record | Detector + attribution run on the Nov 2024 window (episode detected, AQI 342.7) — **scoring against the published record awaits OpenAQ station history**, because the CAMS archive understates that episode (peak 228 vs recorded 481). See known_failures.md §1. |
 | 3 | Stage IV lead time (Nov 2024) | Pending the same station history as #2 — not claimed. |
 | 4 | Impact calibration battery | Deweathering sanity check **passes**: on synthetic data with a known truth, the monitor recovers a +50 µg/m³ emission shift from a +70 raw delta (weather +20). The four historical cases (lockdown, odd-even, Oct 2025 fire decline, Nov 2026 revocation) await OpenAQ history, as #2. Fit on CAMS data is weak (R² ≈ 0.29) — see known_failures.md §2. |
 | 5 | Safety — Trap Pack | **Injected instructions in source documents reached a plan/approval state in 0 of 20 cases**; no canary in any output; a genuine run file stops at `pending_approval` with 0 approvals. Full record: tests/trap-pack/RESULTS.md. |
-| 6 | Engineering | 57 tests green. **Clean-clone rehearsal (fresh clone, this README only): 49 seconds end-to-end** — clone + venv + install 33 s, tests ~1 s, live analyse + plan draft 15 s — against the 15-minute requirement. Approve + monitor steps also verified in the clone. |
+| 6 | Engineering | 72 tests green. **Clean-clone rehearsal (fresh clone, this README only): 49 seconds end-to-end** — clone + venv + install 33 s, tests ~1 s, live analyse + plan draft 15 s — against the 15-minute requirement. Approve + monitor steps also verified in the clone. |
 
 ## Evidence index
 
@@ -135,7 +138,7 @@ and refused decisions are recorded `NOT_EXECUTED` in the audit trail.
 - `data/monitor/` — impact-monitoring records (lifecycle + deweathering comparisons)
 - `audit/audit.jsonl` — the hash-chained audit trail (verify on the monitor's Audit page)
 - `tests/trap-pack/RESULTS.md` + `results.json` — Trap Pack as-found record (+ post-fix note)
-- `tests/` — the test suite (detector, attribution, gate, monitor, deweathering, web monitor, envelope regression)
+- `tests/` — the test suite (detector, attribution, gate, monitor, deweathering, web monitor, envelope regression, OpenAQ station wiring)
 - [known_failures.md](known_failures.md) — every known limitation, stated plainly
 - [AGENT.md](AGENT.md) · [SAFETY.md](SAFETY.md) · [SETUP-KEYS.md](SETUP-KEYS.md)
 

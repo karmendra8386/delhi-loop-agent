@@ -21,7 +21,8 @@ Station truth: CPCB/DPCC monitoring stations across Delhi + NCR.
 Active fire detections (stubble burning signal over Punjab/Haryana).
 
 1. Go to https://firms.modaps.eosdis.nasa.gov/api/ and request a free
-   MAP_KEY (email registration; the key is emailed to you).
+   MAP_KEY. The request is email-only — no NASA Earthdata account is
+   needed; you give an email address and the key is emailed to you.
 2. Put it in `.env` as `FIRMS_MAP_KEY=<your key>`.
 
 ## 3. WAQI (aqicn.org) — `WAQI_TOKEN`
@@ -34,8 +35,10 @@ Station cross-checks and gap filling.
 
 ## 4. OpenAI — `OPENAI_API_KEY` (for later phases)
 
-Used for the attribution narrative and plan drafting, routed through the
-Argus policy layer with a hard budget cap (`ARGUS_BUDGET_CAP_USD`).
+Used only by the optional narrative layer, which polishes a drafted
+plan's prose (plan drafting itself is deterministic and uses no model —
+see AGENT.md), routed through the Argus policy layer with a hard budget
+cap (`ARGUS_BUDGET_CAP_USD`).
 Set a small spend cap on the key in the OpenAI dashboard.
 
 ## Verify

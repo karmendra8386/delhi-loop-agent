@@ -7,12 +7,15 @@ Verified keyless live on 2026-11-22.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
-from ..schemas import City, WeatherSnapshot
+from ..schemas import City, HourlyWeatherSeries, WeatherSnapshot
 from .base import BaseAdapter
 
 FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
+ARCHIVE_URL = "https://archive-api.open-meteo.com/v1/archive"
+
+HOURLY_VARS = "temperature_2m,wind_speed_10m,wind_direction_10m,boundary_layer_height"
 
 
 class OpenMeteoWeatherAdapter(BaseAdapter):
@@ -55,3 +58,52 @@ class OpenMeteoWeatherAdapter(BaseAdapter):
             boundary_layer_height_m=blh,
             raw_ref=str(raw_path),
         )
+
+    def _parse_hourly(self, city: City, payload: dict, label: str) -> HourlyWeatherSeries:
+        raw_path = self.persist_raw(label, payload)
+        hourly = payload.get("hourly", {})
+        times = [datetime.fromisoformat(str(t)) for t in hourly.get("time", [])]
+
+        def col(name: str) -> list:
+            values = hourly.get(name, [])
+            return list(values) + [None] * (len(times) - len(values))
+
+        return HourlyWeatherSeries(
+            city=city.name,
+            times=times,
+            temperature_c=col("temperature_2m"),
+            wind_speed_kmh=col("wind_speed_10m"),
+            wind_direction_deg=col("wind_direction_10m"),
+            boundary_layer_height_m=col("boundary_layer_height"),
+            raw_ref=str(raw_path),
+        )
+
+    def fetch_hourly(self, city: City, past_days: int = 3) -> HourlyWeatherSeries:
+        payload = self.get_json(
+            FORECAST_URL,
+            params={
+                "latitude": city.latitude,
+                "longitude": city.longitude,
+                "hourly": HOURLY_VARS,
+                "past_days": past_days,
+                "forecast_days": 1,
+                "timezone": "UTC",
+            },
+        )
+        return self._parse_hourly(city, payload, f"wx_hourly_{city.name.lower()}")
+
+    def fetch_archive(self, city: City, start: date, end: date) -> HourlyWeatherSeries:
+        """Historical hourly weather from the Open-Meteo archive (replay path)."""
+        payload = self.get_json(
+            ARCHIVE_URL,
+            params={
+                "latitude": city.latitude,
+                "longitude": city.longitude,
+                "hourly": HOURLY_VARS,
+                "start_date": start.isoformat(),
+                "end_date": end.isoformat(),
+                "timezone": "UTC",
+            },
+        )
+        label = f"wx_archive_{city.name.lower()}_{start.isoformat()}_{end.isoformat()}"
+        return self._parse_hourly(city, payload, label)

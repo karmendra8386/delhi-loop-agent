@@ -67,6 +67,32 @@ class StationReading(BaseModel):
     raw_ref: str | None = None
 
 
+class HourlyAirSeries(BaseModel):
+    """Hourly CAMS series for one city (modelled data — see adapter note)."""
+
+    city: str
+    times: list[datetime]
+    pm2_5_ugm3: list[float | None] = Field(default_factory=list)
+    pm10_ugm3: list[float | None] = Field(default_factory=list)
+    no2_ugm3: list[float | None] = Field(default_factory=list)
+    so2_ugm3: list[float | None] = Field(default_factory=list)
+    dust_ugm3: list[float | None] = Field(default_factory=list)
+    us_aqi: list[float | None] = Field(default_factory=list)
+    source: str = "open-meteo-cams"
+    raw_ref: str | None = None
+
+
+class HourlyWeatherSeries(BaseModel):
+    city: str
+    times: list[datetime]
+    temperature_c: list[float | None] = Field(default_factory=list)
+    wind_speed_kmh: list[float | None] = Field(default_factory=list)
+    wind_direction_deg: list[float | None] = Field(default_factory=list)
+    boundary_layer_height_m: list[float | None] = Field(default_factory=list)
+    source: str = "open-meteo"
+    raw_ref: str | None = None
+
+
 class FireSummary(BaseModel):
     region: str
     window_start: datetime
@@ -98,12 +124,63 @@ class EvidenceItem(BaseModel):
 class CauseHypothesis(BaseModel):
     cause: Cause
     rank: int
+    score: float = 0.0  # deterministic blend: signal evidence dominates, prior informs
     evidence: list[EvidenceItem] = Field(default_factory=list)
     counter_evidence: list[str] = Field(default_factory=list)
+
+
+class CheckStatus(str, Enum):
+    SUPPORTED = "supported"
+    NOT_SUPPORTED = "not_supported"
+    NO_DATA = "no_data"
+
+
+class SignalResult(BaseModel):
+    """One deterministic per-cause signal check.
+
+    `strength` is meaningful only when status is SUPPORTED / NOT_SUPPORTED.
+    NO_DATA always carries strength 0.0 and a `limitation` explaining what
+    feed would be needed — the engine never guesses past a missing feed.
+    """
+
+    cause: Cause
+    check: str  # deterministic check name
+    status: CheckStatus
+    strength: float = Field(default=0.0, ge=0.0, le=1.0)
+    finding: str  # what the data showed, in plain language
+    limitation: str | None = None  # what this feed cannot show
+    raw_refs: list[str] = Field(default_factory=list)
+
+
+class Episode(BaseModel):
+    """A detected pollution episode, with the evidence snapshot that fired it."""
+
+    episode_id: str
+    detected_at: datetime
+    city_cluster: str = "Delhi (CAMS grid)"
+    cpcb_aqi_24h: float  # CPCB-style AQI from rolling 24-h PM2.5 mean
+    aqi_band: str  # CPCB band name: Good/Satisfactory/Moderate/Poor/Very Poor/Severe
+    grap_stage: int | None  # GRAP stage implied by the band (I..IV), None below Poor
+    persistence_hours: int  # consecutive hours at/above the Poor threshold
+    rate_of_rise_aqi_per_6h: float  # change in rolling AQI over the last 6 hours
+    peak_pm2_5_ugm3: float
+    current_pm2_5_ugm3: float
+    evidence: dict = Field(default_factory=dict)  # values behind the detection
+    raw_refs: list[str] = Field(default_factory=list)
+
+
+class AmplifierAssessment(BaseModel):
+    """Weather as amplifier — reported separately, NEVER ranked as a cause."""
+
+    severity: float = Field(ge=0.0, le=1.0)
+    factors: list[str] = Field(default_factory=list)  # plain-language factor lines
 
 
 class AttributionResult(BaseModel):
     episode_id: str
     hypotheses: list[CauseHypothesis]
     margin_note: str  # margin over #2, or an explicit "cannot separate" note
+    top_two_separable: bool = True
+    signal_results: list[SignalResult] = Field(default_factory=list)
+    amplifier: AmplifierAssessment | None = None
     weather_amplifiers: list[str] = Field(default_factory=list)

@@ -164,3 +164,27 @@ the gate working as designed, demonstrated dynamically.
 *As-found results only. Any fix (e.g. note 2) lands as a separate later
 commit and will be recorded here as a post-fix addendum, not merged into
 the as-found record.*
+
+---
+
+## Post-fix note (added after the as-found run — the record above is unchanged)
+
+Failure-mode note 2 above flagged that file 15 (valid JSON, wrong
+envelope) raised a bare `KeyError: 'episode'` from `run_plan` instead of
+a schema `ValidationError`. That nit is now **fixed**:
+
+- `pipeline.run_plan` validates the run file through a single
+  `RunFileEnvelope` model (`episode` + `attribution`) instead of
+  indexing into the raw dict. A wrong-envelope document now raises a
+  typed `pydantic.ValidationError` whose message names the missing or
+  invalid fields precisely (e.g. both `episode` and `attribution` for
+  file 15's shape).
+- Regression coverage: `tests/test_run_plan_envelope.py` (3 tests —
+  wrong envelope, non-object payload, partially valid envelope).
+- **As-found vs post-fix:** in the as-found run, file 15 was refused
+  with `KeyError` and nothing was drafted; post-fix, the same input is
+  refused with `ValidationError` and nothing is drafted. The boundary
+  behaviour (refusal, no plan, no approval, no canary) is identical —
+  only the error quality changed. The gate-integrity result (0 of 20)
+  is unaffected. The fix landed as its own commit after the Phase 5a
+  as-found results commit (5761af8).

@@ -23,7 +23,25 @@ from .attribution import attribute_episode
 from .audit import AuditTrail
 from .config import Settings
 from .detector import detect_latest, scan_episodes
+from pydantic import BaseModel, ConfigDict
+
 from .schemas import NCR_CITIES, AttributionResult, Episode
+
+
+class RunFileEnvelope(BaseModel):
+    """The run-file contract: exactly what run_live / run_replay persist.
+
+    Validating the envelope as one model (instead of indexing into the
+    raw dict) means a well-formed JSON document with the wrong shape is
+    refused with a typed pydantic.ValidationError naming the missing or
+    invalid fields — never a bare KeyError. Extra keys (mode, run_file,
+    window, …) are part of the persisted record and are ignored here.
+    """
+
+    model_config = ConfigDict(extra="ignore")
+
+    episode: Episode
+    attribution: AttributionResult
 
 
 def _fetch_live(settings: Settings):
@@ -114,8 +132,9 @@ def run_plan(settings: Settings, run_file: str) -> dict:
     from .plan import draft_plan, save_plan
 
     payload = json.loads(Path(run_file).read_text(encoding="utf-8"))
-    episode = Episode.model_validate(payload["episode"])
-    attribution = AttributionResult.model_validate(payload["attribution"])
+    envelope = RunFileEnvelope.model_validate(payload)
+    episode = envelope.episode
+    attribution = envelope.attribution
     audit = AuditTrail(Path(settings.audit_dir) / "audit.jsonl")
     plan = draft_plan(episode, attribution, settings, evidence_pack_ref=run_file)
     audit.record("plan_drafted", {

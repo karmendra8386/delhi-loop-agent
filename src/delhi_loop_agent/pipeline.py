@@ -23,7 +23,7 @@ from .attribution import attribute_episode
 from .audit import AuditTrail
 from .config import Settings
 from .detector import detect_latest, scan_episodes
-from .schemas import NCR_CITIES, Episode
+from .schemas import NCR_CITIES, AttributionResult, Episode
 
 
 def _fetch_live(settings: Settings):
@@ -102,6 +102,49 @@ def run_replay(settings: Settings, start: date, end: date) -> dict:
         audit.record("replay_peak_attributed", {"episode_id": peak.episode_id})
     out["run_file"] = str(_persist_run(settings, "replay", out))
     return out
+
+
+def run_plan(settings: Settings, run_file: str) -> dict:
+    """Draft a strategic plan from a persisted run (episode + attribution)
+    and submit it for approval. The plan is left PENDING_APPROVAL —
+    approval is a human act performed through the gate's CLI commands,
+    never by this pipeline."""
+    from .gate import submit_for_approval
+    from .narrative import polish_plan_narrative
+    from .plan import draft_plan, save_plan
+
+    payload = json.loads(Path(run_file).read_text(encoding="utf-8"))
+    episode = Episode.model_validate(payload["episode"])
+    attribution = AttributionResult.model_validate(payload["attribution"])
+    audit = AuditTrail(Path(settings.audit_dir) / "audit.jsonl")
+    plan = draft_plan(episode, attribution, settings, evidence_pack_ref=run_file)
+    audit.record("plan_drafted", {
+        "plan_id": plan.plan_id,
+        "episode_id": plan.episode_id,
+        "plan_hash": plan.plan_hash,
+        "recommended_grap_stage": plan.recommended_grap_stage,
+        "horizon_a_steps": len(plan.horizon_a),
+        "horizon_b_steps": len(plan.horizon_b),
+    })
+    plan = polish_plan_narrative(plan, settings, audit)
+    if plan.narrative:
+        save_plan(settings, plan)  # narrative is outside the plan hash
+    plan = submit_for_approval(settings, plan.plan_id)
+    return {
+        "plan_id": plan.plan_id,
+        "status": plan.status.value,
+        "plan_hash": plan.plan_hash,
+        "episode_id": plan.episode_id,
+        "recommended_grap_stage": plan.recommended_grap_stage,
+        "horizon_a": [
+            {"sequence": m.sequence, "action": m.action, "owner": m.owner,
+             "cause": m.cause.value if m.cause else None}
+            for m in plan.horizon_a
+        ],
+        "horizon_b_count": len(plan.horizon_b),
+        "amplifier_response_count": len(plan.amplifier_response),
+        "ceiling_statement": plan.ceiling_statement,
+    }
 
 
 def format_report(out: dict) -> str:

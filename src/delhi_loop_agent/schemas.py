@@ -184,3 +184,83 @@ class AttributionResult(BaseModel):
     signal_results: list[SignalResult] = Field(default_factory=list)
     amplifier: AmplifierAssessment | None = None
     weather_amplifiers: list[str] = Field(default_factory=list)
+
+
+# ---------------------------------------------------------------------------
+# Phase 4 — strategic plan + approval gate schemas.
+#
+# A plan is a versioned document object. It is DRAFTED deterministically
+# from an AttributionResult; it becomes "issued" only when a human decision
+# is recorded through the approval gate. The agent itself issues nothing.
+# ---------------------------------------------------------------------------
+
+
+class MeasureStatus(str, Enum):
+    """Per-measure lifecycle (his IDO vocabulary): a measure is only KEPT
+    after measured validation in Phase 5 — approval alone never promotes."""
+
+    PROPOSED = "proposed"
+    APPROVED = "approved"
+    IN_FORCE = "in_force"
+    MEASURED = "measured"
+    KEPT = "kept"
+    ADJUSTED = "adjusted"
+    DROPPED = "dropped"
+
+
+class PlanMeasure(BaseModel):
+    control_id: str
+    cause: Cause | None = None  # None for amplifier-response steps
+    action: str
+    owner: str  # the agency that could actually do it
+    horizon: str  # "A" = stop this episode worsening; "B" = shrink the next one
+    grap_anchor: str
+    basis_type: str  # measured_precedent | unproven | preparedness
+    expected_effect_basis: str  # citation, or an explicit honesty label
+    sequence: int = 1
+    status: MeasureStatus = MeasureStatus.PROPOSED
+
+
+class PlanStatus(str, Enum):
+    DRAFT = "draft"
+    PENDING_APPROVAL = "pending_approval"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+
+
+class DecisionRecord(BaseModel):
+    plan_id: str
+    decision: str  # "approved" | "rejected"
+    decided_by: str
+    decided_at: datetime
+    reason: str | None = None  # mandatory for rejection (enforced by the gate)
+    plan_hash: str  # SHA-256 of the plan content as decided — must match
+
+
+class StrategicPlan(BaseModel):
+    plan_id: str
+    episode_id: str
+    version: int = 1
+    status: PlanStatus = PlanStatus.DRAFT
+    created_at: datetime
+    # Stage-recommendation package: measured trigger + current readings
+    recommended_grap_stage: int | None
+    trigger_summary: str
+    current_readings: dict = Field(default_factory=dict)
+    forecast_line: str
+    evidence_pack_ref: str | None = None  # run file the attribution came from
+    # Ranked causes with margins (the attribution, carried into the package)
+    ranked_causes: list[CauseHypothesis] = Field(default_factory=list)
+    margin_note: str = ""
+    open_caveats: list[str] = Field(default_factory=list)  # unassessed causes etc.
+    amplifier_note: str | None = None
+    # The two horizons
+    horizon_a: list[PlanMeasure] = Field(default_factory=list)
+    horizon_b: list[PlanMeasure] = Field(default_factory=list)
+    amplifier_response: list[PlanMeasure] = Field(default_factory=list)
+    ceiling_statement: str | None = None  # regional-inflow ceiling, when applicable
+    monitoring_commitment: str = ""
+    narrative: str | None = None  # OPTIONAL model polish; never load-bearing
+    narrative_source: str | None = None
+    decision: DecisionRecord | None = None
+    plan_hash: str = ""  # SHA-256 over the plan's substantive content

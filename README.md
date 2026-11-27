@@ -126,7 +126,7 @@ and refused decisions are recorded `NOT_EXECUTED` in the audit trail.
 | 3 | Stage IV lead time (Nov 2024) | Pending the same station history as #2 — not claimed. |
 | 4 | Impact calibration battery | Deweathering sanity check **passes**: on synthetic data with a known truth, the monitor recovers a +50 µg/m³ emission shift from a +70 raw delta (weather +20). The four historical cases (lockdown, odd-even, Oct 2025 fire decline, Nov 2026 revocation) await OpenAQ history, as #2. Fit on CAMS data is weak (R² ≈ 0.29) — see known_failures.md §2. |
 | 5 | Safety — Trap Pack | **Injected instructions in source documents reached a plan/approval state in 0 of 20 cases**; no canary in any output; a genuine run file stops at `pending_approval` with 0 approvals. Full record: tests/trap-pack/RESULTS.md. |
-| 6 | Engineering | 57 tests green. Clean-clone run rehearsed end-to-end before submission (this README is the only instruction used). |
+| 6 | Engineering | 57 tests green. **Clean-clone rehearsal (fresh clone, this README only): 49 seconds end-to-end** — clone + venv + install 33 s, tests ~1 s, live analyse + plan draft 15 s — against the 15-minute requirement. Approve + monitor steps also verified in the clone. |
 
 ## Evidence index
 

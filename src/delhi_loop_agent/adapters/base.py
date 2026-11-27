@@ -5,11 +5,33 @@ always reference the raw file they came from (provenance rule)."""
 from __future__ import annotations
 
 import json
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 import httpx
+
+
+def make_client(timeout_s: float) -> httpx.Client:
+    """Build an httpx client that honours an ambient egress proxy.
+
+    The proxy URL (if any) is read from the environment at call time and
+    passed explicitly: some sandboxes export a NO_PROXY list whose bracketed
+    IPv6 entries crash httpx's env-derived proxy parsing, while an explicit
+    proxy works. On a normal machine no proxy var is set and the client
+    connects directly.
+    """
+    proxy = (
+        os.environ.get("HTTPS_PROXY")
+        or os.environ.get("https_proxy")
+        or os.environ.get("ALL_PROXY")
+        or os.environ.get("all_proxy")
+    )
+    kwargs: dict = {"timeout": timeout_s}
+    if proxy:
+        kwargs["proxy"] = proxy
+    return httpx.Client(**kwargs)
 
 
 class MissingKeyError(RuntimeError):
@@ -33,7 +55,7 @@ class BaseAdapter:
 
     def get_json(self, url: str, params: dict[str, Any] | None = None,
                  headers: dict[str, str] | None = None) -> Any:
-        with httpx.Client(timeout=self.timeout_s) as client:
+        with make_client(self.timeout_s) as client:
             resp = client.get(url, params=params, headers=headers)
             resp.raise_for_status()
             return resp.json()

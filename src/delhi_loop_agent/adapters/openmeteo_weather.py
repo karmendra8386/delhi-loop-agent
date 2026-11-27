@@ -15,7 +15,10 @@ from .base import BaseAdapter
 FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
 ARCHIVE_URL = "https://archive-api.open-meteo.com/v1/archive"
 
-HOURLY_VARS = "temperature_2m,wind_speed_10m,wind_direction_10m,boundary_layer_height"
+HOURLY_VARS = (
+    "temperature_2m,wind_speed_10m,wind_direction_10m,boundary_layer_height,"
+    "relative_humidity_2m"
+)
 
 
 class OpenMeteoWeatherAdapter(BaseAdapter):
@@ -75,6 +78,7 @@ class OpenMeteoWeatherAdapter(BaseAdapter):
             wind_speed_kmh=col("wind_speed_10m"),
             wind_direction_deg=col("wind_direction_10m"),
             boundary_layer_height_m=col("boundary_layer_height"),
+            relative_humidity_pct=col("relative_humidity_2m"),
             raw_ref=str(raw_path),
         )
 

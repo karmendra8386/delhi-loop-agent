@@ -89,6 +89,10 @@ class HourlyWeatherSeries(BaseModel):
     wind_speed_kmh: list[float | None] = Field(default_factory=list)
     wind_direction_deg: list[float | None] = Field(default_factory=list)
     boundary_layer_height_m: list[float | None] = Field(default_factory=list)
+    # Added Phase 5: a deweathering feature (Grange & Carslaw use RH).
+    # Series persisted before this field existed simply carry it empty;
+    # the deweathering fit excludes the feature then and says so.
+    relative_humidity_pct: list[float | None] = Field(default_factory=list)
     source: str = "open-meteo"
     raw_ref: str | None = None
 
@@ -264,3 +268,84 @@ class StrategicPlan(BaseModel):
     narrative_source: str | None = None
     decision: DecisionRecord | None = None
     plan_hash: str = ""  # SHA-256 over the plan's substantive content
+
+
+# ---------------------------------------------------------------------------
+# Phase 5 — impact monitoring schemas.
+#
+# The monitor is where approval stops and evidence starts: a plan's
+# measures move APPROVED -> IN_FORCE -> MEASURED -> KEPT/ADJUSTED/DROPPED,
+# and the MEASURED step is impossible without a stored deweathered
+# comparison that carries its window reference. The comparison ALWAYS
+# carries the raw delta beside the deweathered delta — the weather's
+# share of any change is shown, never hidden inside a single number.
+# ---------------------------------------------------------------------------
+
+
+class DeweatherComparison(BaseModel):
+    """Weather-normalised before/after comparison for one city series.
+
+    raw_delta and deweathered_delta are a pair: both are always present,
+    both are always reported. weather_effect is the part of the raw
+    change the fitted weather model attributes to meteorology.
+    """
+
+    city: str = "Delhi"
+    baseline_window: dict  # {"start": iso, "end": iso} — the window reference
+    period_window: dict  # {"start": iso, "end": iso}
+    n_baseline_hours: int
+    n_period_hours: int
+    baseline_observed_mean_pm2_5: float
+    period_observed_mean_pm2_5: float
+    baseline_predicted_mean_pm2_5: float  # model on baseline weather
+    period_predicted_mean_pm2_5: float  # model on period weather
+    weather_effect_pm2_5: float  # period_predicted - baseline_predicted
+    raw_delta_pm2_5: float  # period_observed - baseline_observed
+    deweathered_delta_pm2_5: float  # raw_delta - weather_effect
+    deweathered_period_mean_pm2_5: float  # period_observed - weather_effect
+    model_r_squared: float  # fit quality on the baseline window
+    features_used: list[str] = Field(default_factory=list)
+    caveats: list[str] = Field(default_factory=list)
+    raw_refs: list[str] = Field(default_factory=list)
+
+
+class MonitorState(str, Enum):
+    """Plan-level monitoring lifecycle. KEPT/ADJUSTED/DROPPED are verdicts
+    and are reachable ONLY from MEASURED."""
+
+    APPROVED = "approved"
+    IN_FORCE = "in_force"
+    MEASURED = "measured"
+    KEPT = "kept"
+    ADJUSTED = "adjusted"
+    DROPPED = "dropped"
+
+
+class MonitorRecord(BaseModel):
+    plan_id: str
+    episode_id: str
+    state: MonitorState = MonitorState.APPROVED
+    registered_at: datetime
+    updated_at: datetime
+    started_by: str | None = None  # who put the measures in force
+    comparison: DeweatherComparison | None = None  # required before any verdict
+    verdict: str | None = None  # kept | adjusted | dropped
+    verdict_by: str | None = None
+    verdict_reason: str | None = None
+
+
+class EpisodeAccount(BaseModel):
+    """Per-episode accounting: how long, how bad, and — when a deweathering
+    model is supplied — how long the episode would have lasted under
+    baseline-typical weather (the deweathered expectation)."""
+
+    episode_id: str
+    start: datetime  # first hour the detection rule fired
+    end: datetime  # last hour the detection rule fired
+    duration_hours: float
+    episode_days: float
+    peak_aqi: float
+    peak_pm2_5_ugm3: float
+    expected_duration_hours: float | None = None
+    duration_vs_expected_hours: float | None = None  # observed - expected
+    note: str | None = None

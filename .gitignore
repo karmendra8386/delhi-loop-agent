@@ -22,9 +22,11 @@ env/
 secrets/
 
 # Local data pulled from live feeds (raw responses can be large)
-data/
+# NOTE: anchored to the repo root — src/delhi_loop_agent/data/*.json is
+# packaged reference data (priors, control library) and MUST be tracked.
+/data/
 *.jsonl
-audit/
+/audit/
 *.sqlite3
 
 # Tooling

@@ -187,18 +187,88 @@ def check_dust(delhi_air: HourlyAirSeries) -> SignalResult:
 
 # ---------------------------------------------------------------- industry
 
-def check_industry(delhi_air: HourlyAirSeries) -> SignalResult:
+def _station_so2(stations: list[HourlyAirSeries] | None) -> tuple[float | None, int, list[str]]:
+    """Median of per-station 24-h SO2 means across OpenAQ stations.
+
+    Returns (median_or_None, stations_with_so2, raw_refs)."""
+    if not stations:
+        return None, 0, []
+    means: list[float] = []
+    refs: list[str] = []
+    for s in stations:
+        m = _mean(_tail(s.so2_ugm3))
+        if m is not None:
+            means.append(m)
+            if s.raw_ref:
+                refs.append(s.raw_ref)
+    if not means:
+        return None, 0, refs
+    means.sort()
+    mid = len(means) // 2
+    median = means[mid] if len(means) % 2 else (means[mid - 1] + means[mid]) / 2
+    return median, len(means), refs
+
+
+def check_industry(delhi_air: HourlyAirSeries,
+                   stations: list[HourlyAirSeries] | None = None) -> SignalResult:
+    """SO2 level: CAMS grid value, corroborated by OpenAQ station SO2
+    when station series were fetched for this run.
+
+    `stations=None` means no station fetch happened (unkeyed / replay);
+    an empty or SO2-less list means the fetch ran but yielded no SO2.
+    """
     refs = [delhi_air.raw_ref] if delhi_air.raw_ref else []
     so2 = _mean(_tail(delhi_air.so2_ugm3))
-    limitation = ("CAMS is a single modelled grid value per city: it can show "
-                  "SO2 is elevated, but it cannot localise an industrial plume "
-                  "or separate industry from other combustion. Station SO2 "
-                  "(OpenAQ, when keyed) is needed for confirmation.")
-    if so2 is None:
+    station_so2, n_so2, station_refs = _station_so2(stations)
+    refs = refs + station_refs
+    if station_so2 is not None:
+        limitation = ("Station SO2 corroborates the level, but neither the "
+                      "grid nor station SO2 can localise a specific "
+                      "industrial source or separate industry from other "
+                      "combustion.")
+    elif stations is not None:
+        limitation = ("CAMS is a single modelled grid value per city: it "
+                      "can show SO2 is elevated, but it cannot localise an "
+                      "industrial plume or separate industry from other "
+                      "combustion. Station SO2 was unavailable at the "
+                      "selected OpenAQ stations in this run.")
+    else:
+        limitation = ("CAMS is a single modelled grid value per city: it can show "
+                      "SO2 is elevated, but it cannot localise an industrial plume "
+                      "or separate industry from other combustion. Station SO2 "
+                      "(OpenAQ, when keyed) is needed for confirmation.")
+    corroboration = ""
+    if station_so2 is not None:
+        verdict = "corroborates" if station_so2 >= 25 else "does not corroborate"
+        corroboration = (f" OpenAQ station SO2 {verdict} the grid: median "
+                         f"{station_so2:.0f} µg/m³ across {n_so2} CPCB/DPCC "
+                         "stations (24-h means).")
+    if so2 is None and station_so2 is None:
         return SignalResult(
             cause=Cause.INDUSTRY, check="so2_level",
             status=CheckStatus.NO_DATA,
-            finding="SO2 series unavailable in the CAMS pull.",
+            finding="SO2 series unavailable in the CAMS pull and no station "
+                    "SO2 was fetched.",
+            limitation=limitation, raw_refs=refs)
+    if so2 is None:
+        # Grid gap, but station truth exists: assess from stations,
+        # still capped — SO2 level alone is weak, non-localising evidence.
+        if station_so2 >= 25:
+            strength = min(0.6, 0.3 + (station_so2 - 25) / 100.0)
+            return SignalResult(
+                cause=Cause.INDUSTRY, check="so2_level",
+                status=CheckStatus.SUPPORTED, strength=round(strength, 2),
+                finding=f"CAMS SO2 unavailable; OpenAQ station SO2 median is "
+                        f"{station_so2:.0f} µg/m³ across {n_so2} CPCB/DPCC "
+                        "stations (24-h means) — elevated, consistent with a "
+                        "combustion/industrial contribution.",
+                limitation=limitation, raw_refs=refs)
+        return SignalResult(
+            cause=Cause.INDUSTRY, check="so2_level",
+            status=CheckStatus.NOT_SUPPORTED, strength=0.1,
+            finding=f"CAMS SO2 unavailable; OpenAQ station SO2 median is "
+                    f"{station_so2:.0f} µg/m³ across {n_so2} stations — not "
+                    "elevated; no industrial signature.",
             limitation=limitation, raw_refs=refs)
     if so2 >= 25:
         strength = min(0.6, 0.3 + (so2 - 25) / 100.0)  # capped: grid evidence is weak
@@ -207,30 +277,141 @@ def check_industry(delhi_air: HourlyAirSeries) -> SignalResult:
             status=CheckStatus.SUPPORTED, strength=round(strength, 2),
             finding=f"SO2 averages {so2:.0f} µg/m³ over 24 h — elevated for "
                     "Delhi's grid, consistent with a combustion/industrial "
-                    "contribution, but not localisable from this feed.",
+                    "contribution, but not localisable from this feed."
+                    + corroboration,
             limitation=limitation, raw_refs=refs)
     return SignalResult(
         cause=Cause.INDUSTRY, check="so2_level",
         status=CheckStatus.NOT_SUPPORTED, strength=0.1,
         finding=f"SO2 averages {so2:.0f} µg/m³ over 24 h — not elevated; no "
-                "grid-level industrial signature.",
+                "grid-level industrial signature." + corroboration,
         limitation=limitation, raw_refs=refs)
 
 
 # ---------------------------------------------------------------- waste burning
 
-def check_waste_burning(delhi_air: HourlyAirSeries) -> SignalResult:
+def _station_night_profile(series: HourlyAirSeries) -> dict | None:
+    """Night/day PM2.5 profile for one station series (IST hours).
+
+    Night = 20:00–05:00 IST, day = 10:00–16:00 IST (same convention as
+    the heating check). Returns None when the station has too few night
+    hours to say anything honest.
+    """
+    night, day = [], []
+    for t, v in zip(series.times, series.pm2_5_ugm3):
+        if v is None:
+            continue
+        h = _ist_hour(t)
+        if h >= 20 or h <= 5:
+            night.append(v)
+        elif 10 <= h <= 16:
+            day.append(v)
+    if len(night) < 6:
+        return None
+    return {
+        "station": series.city,
+        "night_mean": sum(night) / len(night),
+        "night_max": max(night),
+        "day_mean": (sum(day) / len(day)) if day else None,
+        "raw_ref": series.raw_ref,
+    }
+
+
+def check_waste_burning(delhi_air: HourlyAirSeries,
+                        stations: list[HourlyAirSeries] | None = None,
+                        station_fetch_error: str | None = None) -> SignalResult:
+    """Localised night-spike test over OpenAQ station series.
+
+    Waste burning is a neighbourhood source: one or a few stations spike
+    at night while the rest of the network follows the city pattern.
+    Uniform night elevation at every station is trapping/other night
+    sources, not this signature. `stations=None` means no station fetch
+    happened in this run (unkeyed / replay); an empty list means the
+    fetch ran with a key set but returned nothing usable.
+    """
     refs = [delhi_air.raw_ref] if delhi_air.raw_ref else []
+    if stations:
+        profiles = [p for p in (_station_night_profile(s) for s in stations)
+                    if p is not None]
+        refs = refs + [p["raw_ref"] for p in profiles if p["raw_ref"]]
+        if len(profiles) < 3:
+            return SignalResult(
+                cause=Cause.WASTE_BURNING, check="localised_night_spikes",
+                status=CheckStatus.NO_DATA,
+                finding=f"Waste burning could not be assessed: only "
+                        f"{len(profiles)} OpenAQ station(s) returned a "
+                        "usable night series — too few to test for "
+                        "localised spikes.",
+                limitation="Needs at least 3 stations with night-time "
+                           "PM2.5 series from OpenAQ (CPCB/DPCC stations).",
+                raw_refs=refs)
+        spiking: list[tuple[dict, float]] = []
+        for p in profiles:
+            peers = [q["night_mean"] for q in profiles if q is not p]
+            peers.sort()
+            mid = len(peers) // 2
+            peer_median = peers[mid] if len(peers) % 2 else (peers[mid - 1] + peers[mid]) / 2
+            localised = (
+                peer_median > 0
+                and p["night_mean"] >= 1.35 * peer_median
+                and p["day_mean"] is not None
+                and p["day_mean"] > 0
+                and p["night_max"] >= 2.0 * p["day_mean"]
+            )
+            if localised:
+                spiking.append((p, peer_median))
+        limitation = ("PM2.5 alone cannot prove the local source was "
+                      "burning waste rather than another neighbourhood "
+                      "combustion source; it localises the spike, it does "
+                      "not identify the fuel.")
+        if spiking:
+            strength = min(0.7, 0.4 + 0.15 * len(spiking))
+            names = "; ".join(
+                f"{p['station']} (night mean {p['night_mean']:.0f} µg/m³ vs "
+                f"{peer:.0f} at peer stations, night peak "
+                f"{p['night_max']:.0f})"
+                for p, peer in spiking)
+            return SignalResult(
+                cause=Cause.WASTE_BURNING, check="localised_night_spikes",
+                status=CheckStatus.SUPPORTED, strength=round(strength, 2),
+                finding=f"Localised night-time spikes at {len(spiking)} of "
+                        f"{len(profiles)} OpenAQ stations: {names} — the "
+                        "neighbourhood-source signature of waste burning.",
+                limitation=limitation, raw_refs=refs)
+        worst = max(profiles, key=lambda p: p["night_mean"])
+        return SignalResult(
+            cause=Cause.WASTE_BURNING, check="localised_night_spikes",
+            status=CheckStatus.NOT_SUPPORTED, strength=0.1,
+            finding=f"No localised night spikes across {len(profiles)} "
+                    f"OpenAQ stations: night PM2.5 rises broadly uniformly "
+                    f"(highest station night mean {worst['night_mean']:.0f} "
+                    f"µg/m³ at {worst['station']}), consistent with "
+                    "citywide trapping rather than neighbourhood burning.",
+            limitation=limitation, raw_refs=refs)
+    finding = ("Waste burning could not be assessed: its signature is a "
+               "localised night-time spike at individual stations, and this "
+               "run has only the CAMS city grid (one value per city), which "
+               "averages such spikes away.")
+    if stations is not None and station_fetch_error:
+        limitation = ("Requires station-level night series from OpenAQ "
+                      "(CPCB/DPCC stations). OPENAQ_API_KEY is set, but "
+                      f"the station fetch failed for this run "
+                      f"({station_fetch_error}), so no station data was "
+                      "available.")
+    elif stations is not None:
+        limitation = ("Requires station-level night series from OpenAQ "
+                      "(CPCB/DPCC stations). OPENAQ_API_KEY is set, but "
+                      "the station fetch returned no live stations with "
+                      "usable series near Delhi for this run.")
+    else:
+        limitation = ("Requires station-level night series from OpenAQ "
+                      "(CPCB/DPCC stations) — no station data was fetched "
+                      "in this run (OPENAQ_API_KEY not set, or a replay "
+                      "window). See SETUP-KEYS.md.")
     return SignalResult(
         cause=Cause.WASTE_BURNING, check="localised_night_spikes",
         status=CheckStatus.NO_DATA,
-        finding="Waste burning could not be assessed: its signature is a "
-                "localised night-time spike at individual stations, and this "
-                "run has only the CAMS city grid (one value per city), which "
-                "averages such spikes away.",
-        limitation="Requires station-level night series from OpenAQ (CPCB "
-                   "stations) — available once OPENAQ_API_KEY is set.",
-        raw_refs=refs)
+        finding=finding, limitation=limitation, raw_refs=refs)
 
 
 # ---------------------------------------------------------------- heating

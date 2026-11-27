@@ -40,6 +40,8 @@ def run_signal_checks(
     air_by_city: dict[str, HourlyAirSeries],
     weather_by_city: dict[str, HourlyWeatherSeries],
     fires: FireSummary | None,
+    stations: list[HourlyAirSeries] | None = None,
+    station_fetch_error: str | None = None,
 ) -> list[SignalResult]:
     delhi_air = air_by_city["Delhi"]
     delhi_wx = weather_by_city.get("Delhi")
@@ -47,8 +49,8 @@ def run_signal_checks(
         signals.check_fires(fires, delhi_wx),
         signals.check_traffic(delhi_air),
         signals.check_dust(delhi_air),
-        signals.check_industry(delhi_air),
-        signals.check_waste_burning(delhi_air),
+        signals.check_industry(delhi_air, stations),
+        signals.check_waste_burning(delhi_air, stations, station_fetch_error),
         signals.check_heating(delhi_air, delhi_wx),
         signals.check_fireworks(air_by_city),
         signals.check_regional_inflow(air_by_city, delhi_wx, CITY_COORDS),
@@ -131,9 +133,16 @@ def attribute_episode(
     air_by_city: dict[str, HourlyAirSeries],
     weather_by_city: dict[str, HourlyWeatherSeries],
     fires: FireSummary | None,
+    stations: list[HourlyAirSeries] | None = None,
+    station_fetch_error: str | None = None,
 ) -> AttributionResult:
-    """Full attribution for one episode: checks + amplifier + ranking."""
-    results = run_signal_checks(air_by_city, weather_by_city, fires)
+    """Full attribution for one episode: checks + amplifier + ranking.
+
+    `stations` carries OpenAQ station series when the live run fetched
+    them (keyed runs); None keeps the CAMS-only behaviour.
+    """
+    results = run_signal_checks(air_by_city, weather_by_city, fires,
+                                stations, station_fetch_error)
     result = rank_hypotheses(episode, results, episode.detected_at)
     amplifier = signals.assess_amplifier(weather_by_city.get("Delhi"))
     result.amplifier = amplifier

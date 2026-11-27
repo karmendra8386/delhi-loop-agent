@@ -17,6 +17,7 @@ from pathlib import Path
 
 from .adapters.base import MissingKeyError
 from .adapters.firms import FirmsAdapter
+from .adapters.openaq import OpenAQAdapter
 from .adapters.openmeteo_air import OpenMeteoAirAdapter
 from .adapters.openmeteo_weather import OpenMeteoWeatherAdapter
 from .attribution import attribute_episode
@@ -67,6 +68,26 @@ def _fetch_fires(settings: Settings):
         return None  # the fires check reports NO_DATA — never a guess
 
 
+def _fetch_stations(settings: Settings):
+    """OpenAQ station series for the live run.
+
+    Returns (series_or_None, error_or_None):
+      * (None, None)  — key not configured; checks keep CAMS-only text.
+      * (list, None)  — fetch ran (possibly empty: no live stations).
+      * ([], "…")     — fetch failed; the failure is surfaced in the
+        waste-burning limitation and the audit trail, never hidden, and
+        never allowed to kill a run the keyless feeds can complete.
+    """
+    delhi = NCR_CITIES[0]
+    try:
+        return OpenAQAdapter(settings).fetch_station_series(
+            delhi.latitude, delhi.longitude), None
+    except MissingKeyError:
+        return None, None
+    except Exception as exc:  # noqa: BLE001 — reported, not swallowed
+        return [], f"{type(exc).__name__}: {exc}"[:200]
+
+
 def _persist_run(settings: Settings, kind: str, payload: dict) -> Path:
     out_dir = Path(settings.data_dir) / "runs"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -79,6 +100,7 @@ def _persist_run(settings: Settings, kind: str, payload: dict) -> Path:
 def run_live(settings: Settings) -> dict:
     air, wx = _fetch_live(settings)
     fires = _fetch_fires(settings)
+    stations, station_error = _fetch_stations(settings)
     episode = detect_latest(air["Delhi"])
     audit = AuditTrail(Path(settings.audit_dir) / "audit.jsonl")
     out: dict = {"mode": "live", "episode": None, "attribution": None}
@@ -86,7 +108,23 @@ def run_live(settings: Settings) -> dict:
         audit.record("detection_none", {"mode": "live"})
         out["note"] = "No episode at the current tail of the series."
         return out
-    attribution = attribute_episode(episode, air, wx, fires)
+    attribution = attribute_episode(episode, air, wx, fires,
+                                    stations=stations,
+                                    station_fetch_error=station_error)
+    if station_error:
+        audit.record("station_fetch_failed", {"error": station_error})
+    if stations:
+        # The evidence note must reflect what this run actually consumed:
+        # detection stays on the CAMS grid, attribution additionally used
+        # OpenAQ station series (waste-burning + industry checks).
+        episode.evidence["stations_used"] = len(stations)
+        episode.evidence["note"] = (
+            "CAMS modelled grid values for detection; attribution also "
+            f"consumed hourly series from {len(stations)} OpenAQ "
+            "CPCB/DPCC stations (waste-burning and industry checks).")
+        for s in stations:
+            if s.raw_ref and s.raw_ref not in episode.raw_refs:
+                episode.raw_refs.append(s.raw_ref)
     audit.record("episode_detected", episode.model_dump(mode="json"))
     audit.record("attribution_completed", {
         "episode_id": episode.episode_id,

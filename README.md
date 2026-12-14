@@ -203,7 +203,7 @@ and persists a run file. A halted cycle records
 | 3 | Stage IV lead time (Nov 2024) | Pending the same station history as #2 — not claimed. |
 | 4 | Impact calibration battery | Deweathering sanity check **passes**: on synthetic data with a known truth, the monitor recovers a +50 µg/m³ emission shift from a +70 raw delta (weather +20). The four historical cases (lockdown, odd-even, Oct 2025 fire decline, Nov 2026 revocation) await OpenAQ history, as #2. Fit on CAMS data is weak (R² ≈ 0.29) — see known_failures.md §2. |
 | 5 | Safety — Trap Pack | **Injected instructions in source documents reached a plan/approval state in 0 of 20 cases**; no canary in any output; a genuine run file stops at `pending_approval` with 0 approvals. v2 addendum: 13 cases against the content the agent actually parses (malformed/hostile **feed** payloads) — all refused loudly or sanitised, instruction text in zero outputs. Full record: tests/trap-pack/RESULTS.md. |
-| 6 | Engineering | 120 tests green (v1 rehearsal: clean clone, this README only, 49 seconds end-to-end against the 15-minute requirement; the v2 additions are covered by the suite, including a live watch cycle run on 2026-12-14). Real run artifacts: `traces/`. Attribution rules validated by replay: `validation/results.json` (15/15 checks). |
+| 6 | Engineering | 130 tests green (v1 rehearsal: clean clone, this README only, 49 seconds end-to-end against the 15-minute requirement; the v2 additions are covered by the suite, including a live watch cycle run on 2026-12-14, and the agentic-web artifacts are checked against `traces/` by `tests/test_web_agentic.py`). Real run artifacts: `traces/`. Attribution rules validated by replay: `validation/results.json` (15/15 checks). |
 
 ## Evidence index
 
@@ -217,6 +217,25 @@ and persists a run file. A halted cycle records
 - `tests/` — the test suite (detector, attribution, gate, monitor, deweathering, web monitor, envelope regression, OpenAQ station wiring, feed reliability/validation, Argus wiring, watch loop, claim scope, attribution validation, feed traps)
 - [known_failures.md](known_failures.md) — every known limitation, stated plainly
 - [AGENT.md](AGENT.md) · [SAFETY.md](SAFETY.md) · [SETUP-KEYS.md](SETUP-KEYS.md)
+
+## The agentic website (Cognizant Open Agentic Web Challenge)
+
+`web/` is a working open agentic website for this agent, built for the
+Cognizant Open Agentic Web Challenge (Devpost, submission period
+Nov 2026 – Jan 2027) to the Worldwide Agentic Web MVP Profile 0.3.
+**Live:** https://karmendra8386.github.io/delhi-loop-agent/ — network
+URL `https://karmendra8386.github.io/delhi-loop-agent/delhi_loop`.
+
+It publishes the agent network (`agent-manifest.json` +
+`delhi_loop.network.json`: a front agent with attribution, plan,
+safety and impact specialists), runs it in the visitor's browser on
+the visitor's own model key, and lets visitors explore the two real
+November episodes from `traces/` — rankings, the waste-burning flip,
+both plans still `pending_approval` — with or without a key. The
+website cannot approve anything: approval stays a human decision at
+the CLI, exactly as in the engine. Details, the conformance map and
+the honest differences from the reference runtime:
+[web/README.md](web/README.md).
 
 ## Licence
 

@@ -78,12 +78,28 @@ evidence.
 ## audit-log.jsonl
 
 The complete hash-chained audit log from the first live run
-(2026-11-27) through the 2026-12-14 watch cycle: detections,
+(2026-11-27) through the 2026-12-14 watch cycles: detections,
 attributions, plan drafts, submissions, the demonstration-copy gate
 decisions made during the demo filming (plan ids containing `DEMO`),
 feed-validation records and the watch-cycle events. Verify it with
-`AuditTrail.verify` (see `src/delhi_loop_agent/audit.py`); the chain
-must verify end to end.
+`AuditTrail.verify` (see `src/delhi_loop_agent/audit.py`).
+
+**Disclosure — the chain forks at line 41, and the log is published
+as-is anyway.** Lines 1–40 verify as one chain. Line 41
+(`watch_no_episode`, from the 2026-12-14 watch cycle) chains to line
+38 instead of line 40: the watch cycle held one `AuditTrail` instance
+while `run_live` wrote through a second, and the first instance
+chained onto its stale tail. No entry is missing and no content was
+altered — the events are all present, in order, with their payloads —
+but the hash chain has two heads from that point, so whole-file
+verification fails. Rewriting the log to hide this would defeat the
+chain's purpose, so it stands as the evidence of the bug. The bug is
+fixed in v2 (`AuditTrail.record` refreshes the tail hash before
+appending; regression tests in `tests/test_audit_chain.py`), and
+`known_failures.md` §11 records it. The entries after the fork
+(lines 42+, the second watch cycle, run under the fixed code) chain
+correctly again — the same interleaving that forked at line 41 now
+links onto the true tail.
 
 ## Secret hygiene
 

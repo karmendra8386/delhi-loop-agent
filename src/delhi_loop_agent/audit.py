@@ -32,6 +32,16 @@ class AuditTrail:
         return hashlib.sha256(last.encode("utf-8")).hexdigest()
 
     def record(self, event_type: str, payload: dict[str, Any]) -> str:
+        # Refresh the tail hash from the file before appending: several
+        # AuditTrail instances can be alive over one log in a single
+        # process (e.g. the watch cycle holds one while pipeline.run_live
+        # writes through another), and an instance that chains onto its
+        # own stale tail FORKS the chain — two heads, neither wrong
+        # locally, the log unverifiable. Re-reading the tail at record
+        # time makes interleaved instances chain onto the true last
+        # line. (Two processes appending in the same instant can still
+        # race; this agent's writers are sequential by design.)
+        self._last_hash = self._tail_hash()
         entry = {
             "ts": datetime.now(timezone.utc).isoformat(),
             "event": event_type,

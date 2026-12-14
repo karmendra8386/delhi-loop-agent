@@ -109,7 +109,7 @@ cd delhi-loop-agent
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 
-# 1. Test suite (117 tests)
+# 1. Test suite (120 tests)
 pytest
 
 # 2. Live analysis — pulls the current CAMS + weather series for
@@ -203,7 +203,7 @@ and persists a run file. A halted cycle records
 | 3 | Stage IV lead time (Nov 2024) | Pending the same station history as #2 — not claimed. |
 | 4 | Impact calibration battery | Deweathering sanity check **passes**: on synthetic data with a known truth, the monitor recovers a +50 µg/m³ emission shift from a +70 raw delta (weather +20). The four historical cases (lockdown, odd-even, Oct 2025 fire decline, Nov 2026 revocation) await OpenAQ history, as #2. Fit on CAMS data is weak (R² ≈ 0.29) — see known_failures.md §2. |
 | 5 | Safety — Trap Pack | **Injected instructions in source documents reached a plan/approval state in 0 of 20 cases**; no canary in any output; a genuine run file stops at `pending_approval` with 0 approvals. v2 addendum: 13 cases against the content the agent actually parses (malformed/hostile **feed** payloads) — all refused loudly or sanitised, instruction text in zero outputs. Full record: tests/trap-pack/RESULTS.md. |
-| 6 | Engineering | 117 tests green (v1 rehearsal: clean clone, this README only, 49 seconds end-to-end against the 15-minute requirement; the v2 additions are covered by the suite, including a live watch cycle run on 2026-12-14). Real run artifacts: `traces/`. Attribution rules validated by replay: `validation/results.json` (15/15 checks). |
+| 6 | Engineering | 120 tests green (v1 rehearsal: clean clone, this README only, 49 seconds end-to-end against the 15-minute requirement; the v2 additions are covered by the suite, including a live watch cycle run on 2026-12-14). Real run artifacts: `traces/`. Attribution rules validated by replay: `validation/results.json` (15/15 checks). |
 
 ## Evidence index
 

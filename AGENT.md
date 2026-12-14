@@ -16,7 +16,7 @@
 | Unattended operation | `watch.py` — one full cycle (fetch → analyse → draft → submit → due measurements) per invocation, built for cron/systemd; never approves, never verdicts |
 | Web monitor | FastAPI 0.165 + uvicorn 0.54, server-rendered HTML, localhost only (`webmonitor.py`) |
 | Storage | Local files only: JSON plan store + monitor records under `data/`, append-only hash-chained JSONL audit trail under `audit/` |
-| Tests | pytest (117 tests) |
+| Tests | pytest (120 tests) |
 
 ## Model declaration (exact)
 

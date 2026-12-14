@@ -121,3 +121,19 @@ output says so too.
     2026-12-14 watch-cycle trace) rather than hiding them; detection
     uses the series as delivered. Deployments that want a strictly
     observed window should trim the tail before detection.
+
+11. **The audit chain forks at the first watch cycle (FIXED in v2;
+    the historical log is unchanged).** On 2026-12-14 the first live
+    `watch` cycle held one `AuditTrail` instance while
+    `pipeline.run_live` wrote through a second; the watch instance
+    chained its next entry onto its own stale tail, so line 41 of
+    `audit/audit.jsonl` points at line 38, skipping 39–40, and
+    whole-file `AuditTrail.verify` fails from there. All entries are
+    present and unaltered — the failure is a forked chain, not lost
+    or edited history — and the log is published in `traces/` exactly
+    as written, with the disclosure in `traces/README.md`. The fix:
+    `AuditTrail.record` re-reads the file's tail hash before every
+    append, so interleaved instances in one process chain onto the
+    true last line (regression tests: `tests/test_audit_chain.py`).
+    Two processes appending in the same instant could still race;
+    this agent's writers are sequential by design.

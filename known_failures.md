@@ -84,3 +84,40 @@ output says so too.
    layer from the design spec (Travel Time Index polling, VKT ×
    emission-factor impact model) is **not in this build** — it is
    future work, and no output here should be read as coming from it.
+
+## Corrected claims and v2 limitations
+
+8. **v1's Argus description did not match the code (FIXED in v2).**
+   The v1 docs (README, AGENT.md, SAFETY.md, SETUP-KEYS.md) described
+   `argus-gateway` as the narrative call's policy layer providing
+   "screening + budget cap". In the v1 code nothing imported the
+   library at all — the call was merely *routable* to an Argus proxy
+   URL — and `ARGUS_BUDGET_CAP_USD` was read into Settings and
+   enforced nowhere. The Agentware AI reviewers flagged exactly this.
+   **v2:** the library's policy engine is wired in-process into
+   `narrative.py` (prompt screened before any HTTP call, completion
+   screened on return; tests in `tests/test_narrative_argus.py`), and
+   the docs now state precisely what runs where. The budget cap
+   remains **not enforced by this repo**: when the call is routed
+   through a separately-run Argus proxy, that proxy enforces budgets
+   from its own per-key configuration. Any other reading of
+   `ARGUS_BUDGET_CAP_USD` in this repo would be false, so it is
+   recorded here.
+
+9. **A single non-numeric value refuses a whole Open-Meteo payload.**
+   The hourly-series schema validation is all-or-nothing: one `"high"`
+   where a number belongs refuses the payload loudly (nothing bad
+   enters), but a mostly-good payload is lost whole. Row-level
+   recovery exists on the row-oriented paths (FIRMS rows counted
+   invalid, OpenAQ sensor rows skipped) but not for the Open-Meteo
+   series. Found by the v2 Trap Pack feed cases (04, 12); recorded in
+   tests/trap-pack/RESULTS.md.
+
+10. **The live CAMS window includes forecast hours.** The keyless
+    live fetch asks Open-Meteo for `past_days 3, forecast_days 1`, so
+    the tail of a live series can include hours stamped slightly in
+    the future. The v2 validation layer flags them (`future_timestamps`
+    in the run's `feed_validation` provenance — visible in the
+    2026-12-14 watch-cycle trace) rather than hiding them; detection
+    uses the series as delivered. Deployments that want a strictly
+    observed window should trim the tail before detection.

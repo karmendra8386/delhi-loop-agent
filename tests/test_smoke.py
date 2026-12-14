@@ -13,7 +13,7 @@ from delhi_loop_agent.state_machine import InvalidTransition, LoopStateMachine, 
 
 
 def test_version():
-    assert __version__ == "0.1.0"
+    assert __version__ == "2.0.0"
 
 
 def test_ncr_cities_cover_delhi_plus_four():

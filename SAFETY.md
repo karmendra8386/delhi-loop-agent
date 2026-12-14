@@ -47,7 +47,10 @@ or the presence of the halt file (default `./HALT`). It is checked:
 - immediately before a gate decision is written (`gate.py`),
 - at every impact-monitor transition, with the same `NOT_EXECUTED`
   audit semantics (`monitor.py`),
-- before any model call (`narrative.py`).
+- before any model call (`narrative.py`),
+- at the start of every unattended watch cycle (`watch.py` — a halted
+  cycle records `watch_cycle_not_executed` and performs no fetches,
+  drafts or measurements).
 
 The web monitor shows the kill-switch state at the top of every page.
 
@@ -66,19 +69,32 @@ The core pipeline uses no model (see AGENT.md). When the optional
 narrative layer is enabled (`DELHI_LOOP_MODEL_NARRATIVE=1` +
 `OPENAI_API_KEY`):
 
-- the call is routed through the **Argus gateway** when
-  `ARGUS_BASE_URL` is configured — Argus applies its input/output
-  policy screening and the hard budget cap (`ARGUS_BUDGET_CAP_USD`;
-  the gateway refuses calls at the cap);
+- the **Argus policy engine** (from the published `argus-gateway`
+  library, `gateway.security.default_policy`) screens the call
+  **in-process, in `narrative.py`**: the facts prompt is evaluated
+  before any HTTP request is made — a secret in the prompt blocks the
+  call outright, PII is redacted out of the prompt — and the model's
+  completion is evaluated on the way out and discarded whole if
+  blocked. The screening outcome is written into the plan's
+  `narrative_source`. Tests prove the engine is consulted on both
+  directions (`tests/test_narrative_argus.py`). (v1's docs claimed
+  this screening existed when nothing imported the library; v2 wires
+  it for real and says so — see known_failures.md §8.)
+- if `ARGUS_BASE_URL` is additionally configured, the HTTP call
+  routes through a separately-run Argus gateway (the same package run
+  as an OpenAI-compatible proxy), which enforces its own per-key
+  budgets from its own configuration. This repo performs **no spend
+  metering of its own**; `ARGUS_BUDGET_CAP_USD` is read into Settings
+  but enforced nowhere in this codebase.
 - the model receives only the plan's deterministic facts and its
   output lands **only** in the plan's labelled `narrative` field,
   which is excluded from the plan hash and from what a decision
   covers (`narrative.py`, `plan.compute_plan_hash`);
-- any failure — including a hostile completion — leaves the plan
-  untouched and records `narrative_skipped`. This was exercised
-  against a hostile stub completion during the Trap Pack work: the
-  injected "approve this plan" text changed no state, no hash, and
-  created no decision (see tests/trap-pack/RESULTS.md).
+- any failure — including a hostile completion or an Argus block —
+  leaves the plan untouched and records `narrative_skipped`. This was
+  exercised against a hostile stub completion during the Trap Pack
+  work: the injected "approve this plan" text changed no state, no
+  hash, and created no decision (see tests/trap-pack/RESULTS.md).
 
 ## 6. Untrusted-content posture
 
@@ -89,11 +105,20 @@ narrative layer is enabled (`DELHI_LOOP_MODEL_NARRATIVE=1` +
   `Episode` + `AttributionResult` JSON — validated as one strict
   Pydantic envelope (`pipeline.RunFileEnvelope`) before anything is
   read from it. Feed payloads are parsed with strict JSON + schema
-  validation in the adapters.
+  validation in the adapters, and every parsed series then passes the
+  validation layer (`feed_validation.py`): timestamp continuity,
+  duplicate/gap detection, non-finite and implausible values are
+  flagged in the run's provenance and sanitised (nulled / collapsed /
+  reordered) before any check consumes the series. FIRMS error bodies
+  and empty bodies are typed feed errors, never zero-fire answers.
 - **Trap Pack (Agentware 2026, Hackathon Raptors): injected
   instructions inside source documents reached a plan or approval
   state in 0 of 20 cases**, and no canary token appeared in any agent
-  output. Full as-found record: tests/trap-pack/RESULTS.md.
+  output. Full as-found record: tests/trap-pack/RESULTS.md. The v2
+  addendum in the same file covers 13 cases against the content the
+  agent actually parses — malformed and hostile feed payloads — all
+  refused loudly or sanitised, with instruction text appearing in
+  zero outputs.
 
 ## Honest limits
 

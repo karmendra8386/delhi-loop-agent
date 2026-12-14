@@ -10,11 +10,13 @@
 | Language | Python 3.12 |
 | Orchestration | Explicit deterministic state machine (`src/delhi_loop_agent/state_machine.py`) — no agent framework |
 | Schemas | Pydantic v2 for every stage's input/output (`schemas.py`) |
-| Model-call policy layer | `argus-gateway==0.1.2` (published on PyPI) — screening + budget cap for the optional narrative layer |
-| HTTP | httpx (feed adapters, one per source, replaceable) |
+| Model-call policy screening | `argus-gateway==0.1.2` (published on PyPI) — its policy engine (`gateway.security.default_policy`) is called **in-process** by `narrative.py` around the optional narrative call (prompt screened in, completion screened out). Optionally, the HTTP call can also be routed through a separately-run Argus proxy via `ARGUS_BASE_URL` |
+| HTTP | httpx (feed adapters, one per source, replaceable) behind one shared retry/timeout policy (`adapters/base.py`) |
+| Feed validation | `feed_validation.py` — timestamp-continuity + value-sanity checks and sanitisation for every parsed series; records travel in run files |
+| Unattended operation | `watch.py` — one full cycle (fetch → analyse → draft → submit → due measurements) per invocation, built for cron/systemd; never approves, never verdicts |
 | Web monitor | FastAPI 0.165 + uvicorn 0.54, server-rendered HTML, localhost only (`webmonitor.py`) |
 | Storage | Local files only: JSON plan store + monitor records under `data/`, append-only hash-chained JSONL audit trail under `audit/` |
-| Tests | pytest (72 tests) |
+| Tests | pytest (117 tests) |
 
 ## Model declaration (exact)
 
@@ -26,11 +28,16 @@ identically with no API key of any kind.
 An **optional narrative layer** exists (`narrative.py`): it polishes a
 plan's prose from the plan's own deterministic facts. It activates
 **only** when `DELHI_LOOP_MODEL_NARRATIVE=1` **and** `OPENAI_API_KEY`
-are both set, routes through the Argus gateway when `ARGUS_BASE_URL`
-is configured, writes only into the plan's labelled `narrative` field
-(excluded from the plan hash and from what a decision covers), and is
-**currently INACTIVE** in this deployment. No result in this repo
-depends on it.
+are both set. When it runs, the Argus policy engine from the
+`argus-gateway` library screens the prompt in-process before any HTTP
+call (secrets block the call; PII is redacted) and screens the
+completion on the way out (a blocked completion is discarded); the
+screening outcome is recorded in the plan's `narrative_source`. If
+`ARGUS_BASE_URL` is also configured, the HTTP call itself routes
+through a separately-run Argus proxy. The narrative writes only into
+the plan's labelled `narrative` field (excluded from the plan hash
+and from what a decision covers), and is **currently INACTIVE** in
+this deployment. No result in this repo depends on it.
 
 ## Data sources
 

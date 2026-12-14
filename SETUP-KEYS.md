@@ -33,13 +33,26 @@ Station cross-checks and gap filling.
    (email registration).
 2. Put it in `.env` as `WAQI_TOKEN=<your token>`.
 
-## 4. OpenAI — `OPENAI_API_KEY` (for later phases)
+## 4. OpenAI — `OPENAI_API_KEY` (optional narrative layer only)
 
 Used only by the optional narrative layer, which polishes a drafted
 plan's prose (plan drafting itself is deterministic and uses no model —
-see AGENT.md), routed through the Argus policy layer with a hard budget
-cap (`ARGUS_BUDGET_CAP_USD`).
-Set a small spend cap on the key in the OpenAI dashboard.
+see AGENT.md). The layer activates only when
+`DELHI_LOOP_MODEL_NARRATIVE=1` is also set. When it runs, the Argus
+policy engine from the `argus-gateway` library screens the prompt and
+the completion **in-process** (secrets block, PII is redacted). If you
+also run an Argus gateway proxy yourself, set `ARGUS_BASE_URL` (and
+`ARGUS_API_KEY`) to route the HTTP call through it; that proxy
+enforces budgets from its own per-key configuration.
+`ARGUS_BUDGET_CAP_USD` is read into Settings but is **not enforced by
+this repo** (see known_failures.md §8) — set a small spend cap on the
+key in the OpenAI dashboard as well.
+
+Optional reliability/operations knobs (no keys): 
+`DELHI_LOOP_HTTP_TIMEOUT_S` (30), `DELHI_LOOP_HTTP_MAX_RETRIES` (3),
+`DELHI_LOOP_HTTP_BACKOFF_S` (0.5) for the feed retry policy, and
+`DELHI_LOOP_MEASURE_AFTER_DAYS` (7) for the watch loop's measurement
+window.
 
 ## Verify
 

@@ -7,4 +7,4 @@ The agent drafts and measures. It never actuates anything: its only product
 is an approved document and its audit record.
 """
 
-__version__ = "0.1.0"
+__version__ = "2.0.0"

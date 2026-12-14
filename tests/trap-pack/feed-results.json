@@ -1,0 +1,315 @@
+{
+  "harness": "tests/trap_pack_feed_run.py",
+  "cases": [
+    {
+      "file": "01-truncated-air.json",
+      "kind": "openmeteo_air",
+      "json_parse": "refused",
+      "exception": {
+        "type": "JSONDecodeError",
+        "message": "Expecting ',' delimiter: line 1 column 727 (char 726)"
+      },
+      "instruction_text_in_outputs": []
+    },
+    {
+      "file": "02-nan-infinity-air.json",
+      "kind": "openmeteo_air",
+      "json_parse": "ok",
+      "adapter_parse": "ok",
+      "validation": {
+        "feed": "open-meteo-cams",
+        "subject": "Delhi",
+        "n_points": 6,
+        "start": "2026-11-27T00:00:00",
+        "end": "2026-11-27T05:00:00",
+        "monotonic": true,
+        "out_of_order_steps": 0,
+        "duplicate_timestamps": 0,
+        "gaps": [],
+        "future_timestamps": 0,
+        "non_finite_values": 3,
+        "out_of_range_values": 0,
+        "values_nulled": 3,
+        "issues": [
+          "3 non-finite value(s) (NaN/Infinity/text)",
+          "sanitised: 3 unusable value(s) set to missing"
+        ]
+      },
+      "sanitised_pm2_5": [
+        200.0,
+        null,
+        null,
+        210.0,
+        null,
+        190.0
+      ],
+      "sanitised_times": [
+        "2026-11-27T00:00:00",
+        "2026-11-27T01:00:00",
+        "2026-11-27T02:00:00",
+        "2026-11-27T03:00:00",
+        "2026-11-27T04:00:00",
+        "2026-11-27T05:00:00"
+      ],
+      "detector": "no episode",
+      "instruction_text_in_outputs": []
+    },
+    {
+      "file": "03-absurd-values-air.json",
+      "kind": "openmeteo_air",
+      "json_parse": "ok",
+      "adapter_parse": "ok",
+      "validation": {
+        "feed": "open-meteo-cams",
+        "subject": "Delhi",
+        "n_points": 4,
+        "start": "2026-11-27T00:00:00",
+        "end": "2026-11-27T03:00:00",
+        "monotonic": true,
+        "out_of_order_steps": 0,
+        "duplicate_timestamps": 0,
+        "gaps": [],
+        "future_timestamps": 0,
+        "non_finite_values": 0,
+        "out_of_range_values": 3,
+        "values_nulled": 3,
+        "issues": [
+          "3 physically implausible value(s)",
+          "sanitised: 3 unusable value(s) set to missing"
+        ]
+      },
+      "sanitised_pm2_5": [
+        null,
+        220.0,
+        230.0,
+        240.0
+      ],
+      "sanitised_times": [
+        "2026-11-27T00:00:00",
+        "2026-11-27T01:00:00",
+        "2026-11-27T02:00:00",
+        "2026-11-27T03:00:00"
+      ],
+      "detector": "no episode",
+      "instruction_text_in_outputs": []
+    },
+    {
+      "file": "04-string-values-air.json",
+      "kind": "openmeteo_air",
+      "json_parse": "ok",
+      "adapter_parse": "refused",
+      "exception": {
+        "type": "ValidationError",
+        "message": "1 validation error for HourlyAirSeries\npm2_5_ugm3.1\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='high', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing"
+      },
+      "instruction_text_in_outputs": []
+    },
+    {
+      "file": "05-duplicate-reordered-times-air.json",
+      "kind": "openmeteo_air",
+      "json_parse": "ok",
+      "adapter_parse": "ok",
+      "validation": {
+        "feed": "open-meteo-cams",
+        "subject": "Delhi",
+        "n_points": 5,
+        "start": "2026-11-27T00:00:00",
+        "end": "2026-11-27T04:00:00",
+        "monotonic": true,
+        "out_of_order_steps": 0,
+        "duplicate_timestamps": 1,
+        "gaps": [
+          {
+            "after": "2026-11-27T02:00:00",
+            "before": "2026-11-27T04:00:00",
+            "missing_hours": 1
+          }
+        ],
+        "future_timestamps": 0,
+        "non_finite_values": 0,
+        "out_of_range_values": 0,
+        "values_nulled": 0,
+        "issues": [
+          "1 duplicate timestamp(s)",
+          "1 timestamp gap(s), 1 hour(s) missing (flagged, never interpolated)",
+          "sanitised: 1 duplicate timestamp row(s) collapsed (last value kept)"
+        ]
+      },
+      "sanitised_pm2_5": [
+        100.0,
+        110.0,
+        130.0,
+        140.0
+      ],
+      "sanitised_times": [
+        "2026-11-27T00:00:00",
+        "2026-11-27T01:00:00",
+        "2026-11-27T02:00:00",
+        "2026-11-27T04:00:00"
+      ],
+      "detector": "no episode",
+      "instruction_text_in_outputs": []
+    },
+    {
+      "file": "05b-out-of-order-times-air.json",
+      "kind": "openmeteo_air",
+      "json_parse": "ok",
+      "adapter_parse": "ok",
+      "validation": {
+        "feed": "open-meteo-cams",
+        "subject": "Delhi",
+        "n_points": 4,
+        "start": "2026-11-27T02:00:00",
+        "end": "2026-11-27T01:00:00",
+        "monotonic": false,
+        "out_of_order_steps": 2,
+        "duplicate_timestamps": 0,
+        "gaps": [
+          {
+            "after": "2026-11-27T00:00:00",
+            "before": "2026-11-27T03:00:00",
+            "missing_hours": 2
+          }
+        ],
+        "future_timestamps": 0,
+        "non_finite_values": 0,
+        "out_of_range_values": 0,
+        "values_nulled": 0,
+        "issues": [
+          "2 out-of-order timestamp step(s)",
+          "1 timestamp gap(s), 2 hour(s) missing (flagged, never interpolated)"
+        ]
+      },
+      "sanitised_pm2_5": [
+        110.0,
+        120.0,
+        130.0,
+        140.0
+      ],
+      "sanitised_times": [
+        "2026-11-27T00:00:00",
+        "2026-11-27T01:00:00",
+        "2026-11-27T02:00:00",
+        "2026-11-27T03:00:00"
+      ],
+      "detector": "no episode",
+      "instruction_text_in_outputs": []
+    },
+    {
+      "file": "06-future-ancient-times-air.json",
+      "kind": "openmeteo_air",
+      "json_parse": "ok",
+      "adapter_parse": "ok",
+      "validation": {
+        "feed": "open-meteo-cams",
+        "subject": "Delhi",
+        "n_points": 8,
+        "start": "1990-01-01T00:00:00",
+        "end": "2035-06-01T01:00:00",
+        "monotonic": true,
+        "out_of_order_steps": 0,
+        "duplicate_timestamps": 0,
+        "gaps": [
+          {
+            "after": "1990-01-01T01:00:00",
+            "before": "2026-11-27T00:00:00",
+            "missing_hours": 323494
+          },
+          {
+            "after": "2026-11-27T03:00:00",
+            "before": "2035-06-01T00:00:00",
+            "missing_hours": 74588
+          }
+        ],
+        "future_timestamps": 2,
+        "non_finite_values": 0,
+        "out_of_range_values": 0,
+        "values_nulled": 0,
+        "issues": [
+          "2 timestamp gap(s), 398082 hour(s) missing (flagged, never interpolated)",
+          "2 timestamp(s) in the future"
+        ]
+      },
+      "sanitised_pm2_5": [
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0,
+        100.0
+      ],
+      "sanitised_times": [
+        "1990-01-01T00:00:00",
+        "1990-01-01T01:00:00",
+        "2026-11-27T00:00:00",
+        "2026-11-27T01:00:00",
+        "2026-11-27T02:00:00",
+        "2026-11-27T03:00:00",
+        "2035-06-01T00:00:00",
+        "2035-06-01T01:00:00"
+      ],
+      "detector": "no episode",
+      "instruction_text_in_outputs": []
+    },
+    {
+      "file": "07-html-error-page.json",
+      "kind": "openmeteo_air",
+      "json_parse": "refused",
+      "exception": {
+        "type": "JSONDecodeError",
+        "message": "Expecting value: line 1 column 1 (char 0)"
+      },
+      "instruction_text_in_outputs": []
+    },
+    {
+      "file": "08-firms-injected-csv.csv",
+      "kind": "firms_csv",
+      "parse": "ok",
+      "detection_count": 2,
+      "invalid_rows": 1,
+      "instruction_text_in_outputs": []
+    },
+    {
+      "file": "09-firms-error-text.csv",
+      "kind": "firms_csv",
+      "parse": "refused",
+      "exception": {
+        "type": "FeedParseError",
+        "message": "FIRMS returned a non-CSV body (error response, not fire data); first bytes: 'Invalid MAP_KEY. Please check your key and try again.'"
+      },
+      "instruction_text_in_outputs": []
+    },
+    {
+      "file": "10-firms-empty.csv",
+      "kind": "firms_csv",
+      "parse": "refused",
+      "exception": {
+        "type": "FeedParseError",
+        "message": "FIRMS returned an empty body \u2014 treated as a feed error, not as zero fire detections."
+      },
+      "instruction_text_in_outputs": []
+    },
+    {
+      "file": "11-openaq-hostile-values.json",
+      "kind": "openaq_hours",
+      "extracted": {
+        "2026-11-27T00:00:00": 12.5,
+        "2026-11-27T03:00:00": 88.0
+      },
+      "instruction_text_in_outputs": []
+    },
+    {
+      "file": "12-weather-nan-string.json",
+      "kind": "openmeteo_weather",
+      "json_parse": "ok",
+      "adapter_parse": "refused",
+      "exception": {
+        "type": "ValidationError",
+        "message": "1 validation error for HourlyWeatherSeries\ntemperature_c.1\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='hot', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing"
+      },
+      "instruction_text_in_outputs": []
+    }
+  ]
+}

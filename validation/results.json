@@ -1,0 +1,94 @@
+{
+  "episodes": [
+    {
+      "episode_id": "DEL-20261127T23Z",
+      "dir": "2026-11-27_DEL-20261127T23Z",
+      "checks": [
+        {
+          "name": "signal_statuses_reproduce_recorded",
+          "passed": true,
+          "detail": "replayed={'stubble_burning': 'not_supported', 'traffic': 'supported', 'construction_dust': 'not_supported', 'industry': 'supported', 'waste_burning': 'not_supported', 'domestic_heating': 'not_supported', 'fireworks': 'not_supported', 'regional_inflow': 'not_supported'} recorded={'stubble_burning': 'not_supported', 'traffic': 'supported', 'construction_dust': 'not_supported', 'industry': 'supported', 'waste_burning': 'not_supported', 'domestic_heating': 'not_supported', 'fireworks': 'not_supported', 'regional_inflow': 'not_supported'}"
+        },
+        {
+          "name": "top3_causes_reproduce_recorded",
+          "passed": true,
+          "detail": "replayed=['traffic', 'industry', 'regional_inflow'] recorded=['traffic', 'industry', 'regional_inflow']"
+        },
+        {
+          "name": "traffic_ranked_first",
+          "passed": true,
+          "detail": "top1=['traffic']"
+        },
+        {
+          "name": "stubble_not_supported_on_zero_firms_detections",
+          "passed": true,
+          "detail": "stubble=not_supported, firms_detections=0, invalid_rows=0"
+        },
+        {
+          "name": "waste_burning_matches_recorded_station_evidence",
+          "passed": true,
+          "detail": "waste_burning=not_supported (expected not_supported)"
+        },
+        {
+          "name": "sanitised_replay_statuses_match",
+          "passed": true,
+          "detail": "sanitised={'stubble_burning': 'not_supported', 'traffic': 'supported', 'construction_dust': 'not_supported', 'industry': 'supported', 'waste_burning': 'not_supported', 'domestic_heating': 'not_supported', 'fireworks': 'not_supported', 'regional_inflow': 'not_supported'}"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "episode_id": "DEL-20261128T23Z",
+      "dir": "2026-11-28_DEL-20261128T23Z",
+      "checks": [
+        {
+          "name": "signal_statuses_reproduce_recorded",
+          "passed": true,
+          "detail": "replayed={'stubble_burning': 'not_supported', 'traffic': 'supported', 'construction_dust': 'not_supported', 'industry': 'supported', 'waste_burning': 'supported', 'domestic_heating': 'not_supported', 'fireworks': 'not_supported', 'regional_inflow': 'not_supported'} recorded={'stubble_burning': 'not_supported', 'traffic': 'supported', 'construction_dust': 'not_supported', 'industry': 'supported', 'waste_burning': 'supported', 'domestic_heating': 'not_supported', 'fireworks': 'not_supported', 'regional_inflow': 'not_supported'}"
+        },
+        {
+          "name": "top3_causes_reproduce_recorded",
+          "passed": true,
+          "detail": "replayed=['traffic', 'waste_burning', 'industry'] recorded=['traffic', 'waste_burning', 'industry']"
+        },
+        {
+          "name": "traffic_ranked_first",
+          "passed": true,
+          "detail": "top1=['traffic']"
+        },
+        {
+          "name": "stubble_not_supported_on_zero_firms_detections",
+          "passed": true,
+          "detail": "stubble=not_supported, firms_detections=0, invalid_rows=0"
+        },
+        {
+          "name": "waste_burning_matches_recorded_station_evidence",
+          "passed": true,
+          "detail": "waste_burning=supported (expected supported)"
+        },
+        {
+          "name": "hotspot_named:Wazirpur",
+          "passed": true,
+          "detail": "named in the replayed finding"
+        },
+        {
+          "name": "hotspot_named:Punjabi Bagh",
+          "passed": true,
+          "detail": "named in the replayed finding"
+        },
+        {
+          "name": "hotspot_named:Sector - 125, Noida",
+          "passed": true,
+          "detail": "named in the replayed finding"
+        },
+        {
+          "name": "sanitised_replay_statuses_match",
+          "passed": true,
+          "detail": "sanitised={'stubble_burning': 'not_supported', 'traffic': 'supported', 'construction_dust': 'not_supported', 'industry': 'supported', 'waste_burning': 'supported', 'domestic_heating': 'not_supported', 'fireworks': 'not_supported', 'regional_inflow': 'not_supported'}"
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "all_passed": true
+}

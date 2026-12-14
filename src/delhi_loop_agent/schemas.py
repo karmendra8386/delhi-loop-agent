@@ -102,6 +102,11 @@ class FireSummary(BaseModel):
     window_start: datetime
     window_end: datetime
     detection_count: int
+    # Rows present in the CSV that could not be parsed as detections
+    # (unparseable coordinates). Counted and reported, never silently
+    # dropped; defaults keep pre-v2 records valid.
+    invalid_rows: int = 0
+    validation_note: str | None = None
     source: str = "nasa-firms"
     raw_ref: str | None = None
 

@@ -176,10 +176,10 @@ def main(argv: list[str] | None = None) -> int:
                     return 2
                 start, end = date.fromisoformat(argv[2]), date.fromisoformat(argv[3])
                 opts = _opts(argv[4:])
-                air, wx = _fetch_range(settings, start, end)
+                air, wx, _ = _fetch_range(settings, start, end)
                 model = None
                 if opts.get("baseline-start") and opts.get("baseline-end"):
-                    b_air, b_wx = _fetch_range(
+                    b_air, b_wx, _ = _fetch_range(
                         settings,
                         date.fromisoformat(opts["baseline-start"]),
                         date.fromisoformat(opts["baseline-end"]),
@@ -227,13 +227,13 @@ def main(argv: list[str] | None = None) -> int:
                     print("monitor measure requires --baseline-start D --baseline-end D "
                           "--period-start D --period-end D")
                     return 2
-                b_air, b_wx = _fetch_range(
+                b_air, b_wx, _ = _fetch_range(
                     settings,
                     date.fromisoformat(opts["baseline-start"]),
                     date.fromisoformat(opts["baseline-end"]),
                 )
                 model = fit_baseline(b_air["Delhi"], b_wx["Delhi"])
-                p_air, p_wx = _fetch_range(
+                p_air, p_wx, _ = _fetch_range(
                     settings,
                     date.fromisoformat(opts["period-start"]),
                     date.fromisoformat(opts["period-end"]),

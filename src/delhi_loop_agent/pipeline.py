@@ -24,6 +24,12 @@ from .attribution import attribute_episode
 from .audit import AuditTrail
 from .config import Settings
 from .detector import detect_latest, scan_episodes
+from .feed_validation import (
+    SeriesValidation,
+    sanitise_air_series,
+    sanitise_weather_series,
+    utcnow,
+)
 from pydantic import BaseModel, ConfigDict
 
 from .schemas import NCR_CITIES, AttributionResult, Episode
@@ -45,20 +51,41 @@ class RunFileEnvelope(BaseModel):
     attribution: AttributionResult
 
 
+def _sanitise_fetched(air: dict, wx: dict) -> list[SeriesValidation]:
+    """Run every fetched series through feed validation/sanitisation
+    IN PLACE (dict values replaced by their sanitised copies) and
+    return the validation records — the run's provenance for feed
+    integrity (gaps flagged, unusable values nulled, never hidden)."""
+    now = utcnow()
+    validations: list[SeriesValidation] = []
+    for city, series in air.items():
+        air[city], v = sanitise_air_series(series, now=now)
+        validations.append(v)
+    for city, series in wx.items():
+        wx[city], v = sanitise_weather_series(series, now=now)
+        validations.append(v)
+    return validations
+
+
 def _fetch_live(settings: Settings):
+    """Live fetch -> (air, wx, validations). Every series is sanitised
+    before use; the validation records travel with the run file."""
     air_ad = OpenMeteoAirAdapter(settings.data_dir)
     wx_ad = OpenMeteoWeatherAdapter(settings.data_dir)
     air = {c.name: air_ad.fetch_hourly(c) for c in NCR_CITIES}
     wx = {c.name: wx_ad.fetch_hourly(c) for c in NCR_CITIES}
-    return air, wx
+    validations = _sanitise_fetched(air, wx)
+    return air, wx, validations
 
 
 def _fetch_range(settings: Settings, start: date, end: date):
+    """Range fetch -> (air, wx, validations), sanitised like live."""
     air_ad = OpenMeteoAirAdapter(settings.data_dir)
     wx_ad = OpenMeteoWeatherAdapter(settings.data_dir)
     air = {c.name: air_ad.fetch_range(c, start, end) for c in NCR_CITIES}
     wx = {c.name: wx_ad.fetch_archive(c, start, end) for c in NCR_CITIES}
-    return air, wx
+    validations = _sanitise_fetched(air, wx)
+    return air, wx, validations
 
 
 def _fetch_fires(settings: Settings):
@@ -71,21 +98,29 @@ def _fetch_fires(settings: Settings):
 def _fetch_stations(settings: Settings):
     """OpenAQ station series for the live run.
 
-    Returns (series_or_None, error_or_None):
-      * (None, None)  — key not configured; checks keep CAMS-only text.
-      * (list, None)  — fetch ran (possibly empty: no live stations).
-      * ([], "…")     — fetch failed; the failure is surfaced in the
+    Returns (series_or_None, error_or_None, validations):
+      * (None, None, [])  — key not configured; checks keep CAMS-only text.
+      * (list, None, [...])  — fetch ran (possibly empty: no live stations).
+      * ([], "…", [])     — fetch failed; the failure is surfaced in the
         waste-burning limitation and the audit trail, never hidden, and
         never allowed to kill a run the keyless feeds can complete.
+    Fetched station series are sanitised like every other feed.
     """
     delhi = NCR_CITIES[0]
     try:
-        return OpenAQAdapter(settings).fetch_station_series(
-            delhi.latitude, delhi.longitude), None
+        fetched = OpenAQAdapter(settings).fetch_station_series(
+            delhi.latitude, delhi.longitude)
     except MissingKeyError:
-        return None, None
+        return None, None, []
     except Exception as exc:  # noqa: BLE001 — reported, not swallowed
-        return [], f"{type(exc).__name__}: {exc}"[:200]
+        return [], f"{type(exc).__name__}: {exc}"[:200], []
+    now = utcnow()
+    series, validations = [], []
+    for s in fetched:
+        clean, v = sanitise_air_series(s, now=now)
+        series.append(clean)
+        validations.append(v)
+    return series, None, validations
 
 
 def _persist_run(settings: Settings, kind: str, payload: dict) -> Path:
@@ -97,16 +132,33 @@ def _persist_run(settings: Settings, kind: str, payload: dict) -> Path:
     return path
 
 
+def _validation_payload(validations: list[SeriesValidation]) -> list[dict]:
+    return [v.model_dump(mode="json") for v in validations]
+
+
+def _record_validation(audit: AuditTrail, validations: list[SeriesValidation]) -> None:
+    with_issues = [v for v in validations if v.issues]
+    audit.record("feed_validation", {
+        "series_checked": len(validations),
+        "series_with_issues": len(with_issues),
+        "issues": {f"{v.feed}/{v.subject}": v.issues for v in with_issues},
+    })
+
+
 def run_live(settings: Settings) -> dict:
-    air, wx = _fetch_live(settings)
+    air, wx, validations = _fetch_live(settings)
     fires = _fetch_fires(settings)
-    stations, station_error = _fetch_stations(settings)
+    stations, station_error, station_validations = _fetch_stations(settings)
+    validations = validations + station_validations
     episode = detect_latest(air["Delhi"])
     audit = AuditTrail(Path(settings.audit_dir) / "audit.jsonl")
-    out: dict = {"mode": "live", "episode": None, "attribution": None}
+    _record_validation(audit, validations)
+    out: dict = {"mode": "live", "episode": None, "attribution": None,
+                 "feed_validation": _validation_payload(validations)}
     if episode is None:
         audit.record("detection_none", {"mode": "live"})
         out["note"] = "No episode at the current tail of the series."
+        out["run_file"] = str(_persist_run(settings, "live", out))
         return out
     attribution = attribute_episode(episode, air, wx, fires,
                                     stations=stations,
@@ -138,9 +190,10 @@ def run_live(settings: Settings) -> dict:
 
 
 def run_replay(settings: Settings, start: date, end: date) -> dict:
-    air, wx = _fetch_range(settings, start, end)
+    air, wx, validations = _fetch_range(settings, start, end)
     episodes: list[Episode] = scan_episodes(air["Delhi"])
     audit = AuditTrail(Path(settings.audit_dir) / "audit.jsonl")
+    _record_validation(audit, validations)
     audit.record("replay_scanned", {
         "start": start.isoformat(), "end": end.isoformat(),
         "episodes": len(episodes),
@@ -150,6 +203,7 @@ def run_replay(settings: Settings, start: date, end: date) -> dict:
         "window": {"start": start.isoformat(), "end": end.isoformat()},
         "episodes_found": len(episodes),
         "episodes": [e.model_dump(mode="json") for e in episodes],
+        "feed_validation": _validation_payload(validations),
     }
     if episodes:
         peak = max(episodes, key=lambda e: e.cpcb_aqi_24h)

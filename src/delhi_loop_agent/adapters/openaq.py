@@ -17,6 +17,7 @@ so series are always in µg/m³.
 
 from __future__ import annotations
 
+import math
 from datetime import datetime, timedelta, timezone
 
 from ..config import Settings
@@ -44,6 +45,60 @@ def _parse_utc(ts: str | None) -> datetime | None:
     if dt.tzinfo is not None:
         dt = dt.astimezone(timezone.utc).replace(tzinfo=None)
     return dt
+
+
+def hour_values_from_payload(payload: dict, parameter: str) -> dict[datetime, float]:
+    """Extract {hour: value} from one OpenAQ sensor-hours payload.
+
+    Values are always µg/m³ (ppb SO2 converted). Rows whose value is
+    not a usable number — non-numeric text, NaN/Infinity, a negative
+    concentration — are skipped, never coerced into data: a hostile or
+    broken row simply does not become a reading. (A numeric string such
+    as "12.5" parses as the number it denotes; anything else is dropped.)
+    This is the single extraction rule — the live adapter and the
+    attribution-validation replay both use it.
+    """
+    rows = (payload or {}).get("results", []) or []
+    if not rows:
+        return {}
+    units = ((rows[0].get("parameter") or {}).get("units") or "").lower()
+    factor = 1.0
+    if parameter == "so2" and "ppb" in units:
+        factor = SO2_PPB_TO_UGM3
+    values: dict[datetime, float] = {}
+    for row in rows:
+        when = _parse_utc(
+            ((row.get("period") or {}).get("datetimeFrom") or {}).get("utc"))
+        if when is None:
+            continue
+        try:
+            value = float(row.get("value"))
+        except (TypeError, ValueError):
+            continue
+        if not math.isfinite(value) or value < 0:
+            continue
+        values[when] = value * factor
+    return values
+
+
+def series_from_payloads(location: dict, pm25_payload: dict | None,
+                         so2_payload: dict | None,
+                         raw_ref: str | None) -> HourlyAirSeries:
+    """Rebuild the station series exactly as fetch_station_series
+    assembles it, from already-persisted raw payloads. Used by the
+    attribution validation harness to replay real episodes from the
+    committed traces through the same extraction rules."""
+    pm25 = hour_values_from_payload(pm25_payload or {}, "pm25")
+    so2 = hour_values_from_payload(so2_payload or {}, "so2")
+    times = sorted(set(pm25) | set(so2))
+    return HourlyAirSeries(
+        city=str(location.get("name") or f"openaq-{location.get('id')}"),
+        times=times,
+        pm2_5_ugm3=[pm25.get(t) for t in times],
+        so2_ugm3=[so2.get(t) for t in times],
+        source="openaq",
+        raw_ref=raw_ref,
+    )
 
 
 def _location_last(loc: dict) -> datetime | None:
@@ -134,20 +189,7 @@ class OpenAQAdapter(BaseAdapter):
                         "limit": 500},
                 headers=headers,
             )
-            rows = payload.get("results", [])
-            if not rows:
-                continue
-            units = ((rows[0].get("parameter") or {}).get("units") or "").lower()
-            factor = 1.0
-            if parameter == "so2" and "ppb" in units:
-                factor = SO2_PPB_TO_UGM3
-            values: dict[datetime, float] = {}
-            for row in rows:
-                when = _parse_utc(
-                    ((row.get("period") or {}).get("datetimeFrom") or {}).get("utc"))
-                value = row.get("value")
-                if when is not None and value is not None:
-                    values[when] = float(value) * factor
+            values = hour_values_from_payload(payload, parameter)
             if values:
                 return values, payload
         return {}, None
@@ -172,17 +214,10 @@ class OpenAQAdapter(BaseAdapter):
             if not pm25:
                 continue  # location looked live but its PM2.5 feed is empty
             so2, so2_raw = self._parameter_hours(loc, "so2", date_from, date_to, headers)
-            times = sorted(set(pm25) | set(so2))
             raw_path = self.persist_raw(
                 f"station_series_{loc.get('id')}",
                 {"location": loc, "pm25_hours": pm25_raw, "so2_hours": so2_raw},
             )
-            series.append(HourlyAirSeries(
-                city=str(loc.get("name") or f"openaq-{loc.get('id')}"),
-                times=times,
-                pm2_5_ugm3=[pm25.get(t) for t in times],
-                so2_ugm3=[so2.get(t) for t in times],
-                source="openaq",
-                raw_ref=str(raw_path),
-            ))
+            series.append(series_from_payloads(
+                loc, pm25_raw, so2_raw, str(raw_path)))
         return series

@@ -139,9 +139,9 @@ def test_fetch_station_series_unkeyed_raises(tmp_path):
 
 
 def test_pipeline_fetch_stations_unkeyed_is_none(tmp_path):
-    series, err = _fetch_stations(
+    series, err, validations = _fetch_stations(
         Settings(data_dir=tmp_path, openaq_api_key=None))
-    assert series is None and err is None
+    assert series is None and err is None and validations == []
 
 
 # ------------------------------------------------------------- checks

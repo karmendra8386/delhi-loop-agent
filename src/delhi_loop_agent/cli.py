@@ -31,6 +31,38 @@ def main(argv: list[str] | None = None) -> int:
                   f"BLH={row['boundary_layer_height_m']} m, precip={row['precipitation_mm']} mm")
         print(json.dumps({"persisted_under": "data/"}, indent=2))
         return 0
+    if argv and argv[0] == "watch":
+        # watch — ONE unattended cycle: fetch + analyse, draft + submit
+        # the plan for a new/changed episode (never approves), and run
+        # due deweathered measurements for in-force plans (never
+        # verdicts). Built to be run from cron / a systemd timer.
+        import json
+
+        from .adapters.base import FeedError
+        from .config import Settings
+        from .kill_switch import HaltedError
+        from .watch import run_watch_cycle
+
+        try:
+            summary = run_watch_cycle(Settings.from_env())
+        except (HaltedError, FeedError, ValueError, FileNotFoundError) as exc:
+            print(f"WATCH REFUSED: {exc}")
+            return 1
+        if summary["episode_id"] is None:
+            print("WATCH: no episode at the current tail of the series.")
+        else:
+            plan = summary["plan"] or {}
+            print(f"WATCH: episode {summary['episode_id']} — plan "
+                  f"{plan.get('plan_id')}: {plan.get('action')} "
+                  f"(status {plan.get('status')})")
+        for m in summary["measurements"]:
+            print(f"WATCH: measured {m['plan_id']} — deweathered delta "
+                  f"{m['deweathered_delta_pm2_5']:+.2f} µg/m³ PM2.5 "
+                  f"(claim scope: {m['claim_scope']})")
+        for d in summary["measurements_deferred"]:
+            print(f"WATCH: measurement for {d['plan_id']} deferred: {d['reason']}")
+        print(json.dumps({"watch": summary}, default=str))
+        return 0
     if argv and argv[0] == "analyse":
         import json
 
@@ -303,7 +335,7 @@ def main(argv: list[str] | None = None) -> int:
         print(render_package(load_plan(Settings.from_env(), argv[1])))
         return 0
     print("delhi-loop-agent — see README.md. "
-          "Try: delhi-loop-agent stages | ingest | analyse | replay <start> <end> | "
+          "Try: delhi-loop-agent stages | ingest | analyse | watch | replay <start> <end> | "
           "plan --run <file> | show <plan_id> | approve <plan_id> --by <name> | "
           "reject <plan_id> --by <name> --reason <text> | "
           "monitor register|start|measure|verdict|status <plan_id> | "

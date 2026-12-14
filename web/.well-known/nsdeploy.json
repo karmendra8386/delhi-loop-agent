@@ -1,0 +1,18 @@
+{
+  "exports": [
+    {
+      "aliases": [
+        "delhi_loop",
+        "delhi_loop_guide"
+      ],
+      "front_man": "delhi_loop_guide",
+      "network": "delhi_loop",
+      "url": "delhi_loop"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  },
+  "protocol": "nsdeploy-link/v1"
+}

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delhi NCR Biggest-Cause Loop Agent — Open Agentic Web</title>
+<meta name="description" content="An open agentic website for the Delhi NCR Biggest-Cause Loop Agent: two real pollution episodes, their cause attribution, the plans drafted for human approval, and the safety machinery.">
+<link rel="agent-manifest" href="./agent-manifest.json">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="site-header">
+  <h1>Delhi NCR Biggest-Cause Loop Agent</h1>
+  <p class="tagline">
+    For each Delhi NCR pollution episode, the agent works out the biggest
+    cause from live evidence, drafts a GRAP-anchored response plan for
+    <strong>human</strong> approval, and — after an approval it can never
+    give itself — verifies impact with deweathered measurements.
+    <strong>It actuates nothing.</strong>
+  </p>
+  <p class="meta">
+    This is an <a href="https://github.com/cognizant-ai-labs/agentic-web">open agentic website</a>
+    (MVP Profile 0.3): its agent network is published as
+    <a href="./agent-manifest.json"><code>agent-manifest.json</code></a> +
+    <a href="./delhi_loop.network.json"><code>delhi_loop.network.json</code></a>,
+    runs in your browser on your own model key, and other agent sites can
+    load the network <code>delhi_loop</code> from this folder's URL.
+    Source and full traces:
+    <a href="https://github.com/karmendra8386/delhi-loop-agent">github.com/karmendra8386/delhi-loop-agent</a>.
+  </p>
+</header>
+
+<main>
+  <section aria-labelledby="episodes-heading">
+    <h2 id="episodes-heading">Two real episodes, recorded</h2>
+    <p>
+      Everything below comes from the agent's real runs on 27–28 November
+      2026, committed in the repository under <code>traces/</code> — the
+      run files, the drafted plans, the raw feed payloads and the
+      hash-chained audit log. Nothing is simulated. Note the second day:
+      waste burning flips from <em>not supported</em> (a uniform citywide
+      night rise — trapping) to <em>supported</em> (localised night spikes
+      at Wazirpur, Punjabi Bagh and Sector-125 Noida), and the plan gains
+      a night-patrol step aimed at those locations.
+    </p>
+    <div id="explorer"><p>Loading the recorded episodes…</p></div>
+  </section>
+
+  <section aria-labelledby="loop-heading">
+    <h2 id="loop-heading">The loop, and where the human sits</h2>
+    <ol class="loop">
+      <li><strong>Attribute.</strong> Eight deterministic signal checks
+        (traffic, waste burning, industry, stubble burning, construction
+        dust, domestic heating, fireworks, regional inflow) score the
+        episode from live feeds. Weather is scored separately as an
+        amplifier and can never enter the ranking.</li>
+      <li><strong>Draft.</strong> A GRAP-anchored plan is drafted from a
+        control library — every step has an owner and a stated evidence
+        basis, and the package states the ceiling regional inflow puts
+        on what city controls can promise.</li>
+      <li><strong>Approve — human only.</strong> The plan stops at
+        PENDING_APPROVAL. A person decides through the project's CLI or
+        local monitor; the gate re-verifies the plan's SHA-256 hash and
+        the kill switch before writing the decision to the audit trail.
+        This website cannot approve anything.</li>
+      <li><strong>Measure.</strong> After an approval, impact is followed
+        with deweathered before/after deltas — reported as aggregate
+        change only, never as proof an individual measure worked.</li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="assistant-heading" id="assistant">
+    <h2 id="assistant-heading">Ask the agent network</h2>
+    <p id="assistant-status">
+      The assistant runs the published <code>delhi_loop</code> network in
+      your browser. It sends your messages, and the recorded episode data
+      it reads, to the LLM provider you choose in the settings — bring
+      your own key; this site pays for no model calls and receives none
+      of your data.
+    </p>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div data-ns-slot="chat" class="ns-chat" aria-live="polite"></div>
+      <div data-ns-slot="agents"></div>
+      <div data-ns-slot="settings"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p class="meta">
+    Built for the Cognizant Open Agentic Web Challenge (Devpost) on top of
+    the Delhi Loop Agent v2.0.0, first built for Agentware 2026
+    (Hackathon Raptors). The agent network's instructions are public by
+    design, like page source. Licence: MIT.
+  </p>
+</footer>
+
+<script type="module" src="./app.js"></script>
+<script type="module" src="./site.js"></script>
+</body>
+</html>

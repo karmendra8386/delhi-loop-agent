@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Delhi Loop Agent — action bridge</title>
+</head>
+<body>
+<p>
+  This page is the action bridge for the Delhi Loop Agent site. Other
+  agent sites load it in a hidden frame to call the read actions this
+  site shares (see bridge-actions.js). It answers postMessage requests
+  of the form
+  <code>{type: "delhi-loop-bridge", id, action, arguments}</code>
+  with <code>{type: "delhi-loop-bridge-result", id, ok, result}</code>,
+  for shared read actions only. Protocol note: this is this site's own
+  small bridge protocol; the nsDeploy reference bridge protocol is not
+  implemented by this site's own runtime (see web/README.md).
+</p>
+<script type="module">
+import { SHARED_READS } from "./bridge-actions.js";
+
+window.addEventListener("message", async (event) => {
+  const data = event.data || {};
+  if (data.type !== "delhi-loop-bridge" || !data.id) return;
+  const reply = (ok, result) =>
+    event.source?.postMessage(
+      { type: "delhi-loop-bridge-result", id: data.id, ok, result },
+      event.origin,
+    );
+  const shared = SHARED_READS.actions[data.action];
+  if (!shared) {
+    reply(false, { reason: `action ${data.action} is not shared by this site` });
+    return;
+  }
+  try {
+    reply(true, await shared.execute(data.arguments || {}));
+  } catch (err) {
+    reply(false, { reason: String(err?.message || err) });
+  }
+});
+</script>
+</body>
+</html>

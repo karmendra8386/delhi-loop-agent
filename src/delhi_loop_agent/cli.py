@@ -246,18 +246,30 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"  weather effect:   {c.weather_effect_pm2_5:+.2f} µg/m³")
                 print(f"  deweathered delta:{c.deweathered_delta_pm2_5:+.2f} µg/m³ "
                       f"(model R² {c.model_r_squared})")
+                print(f"  claim scope:      {c.claim_scope} — {c.aggregate_change_statement}")
+                print(f"  measure attribution: {c.measure_attribution} "
+                      "(no measure-linked evidence attached to this comparison)")
             elif sub == "verdict":
                 from .monitor import record_verdict
 
                 if not opts.get("verdict") or not opts.get("by") or not opts.get("reason"):
                     print("monitor verdict requires --verdict kept|adjusted|dropped "
-                          "--by <name> --reason <text>")
+                          "--by <name> --reason <text> "
+                          "[--measure-evidence <text>]")
                     return 2
+                evidence = [opts["measure-evidence"]] if opts.get("measure-evidence") else None
                 rec = record_verdict(
-                    settings, plan_id, opts["verdict"], opts["by"], opts["reason"]
+                    settings, plan_id, opts["verdict"], opts["by"], opts["reason"],
+                    measure_evidence=evidence,
                 )
                 print(f"VERDICT: {rec.plan_id} -> {rec.state.value} "
                       f"(by {rec.verdict_by}: {rec.verdict_reason})")
+                print(f"  evidence scope: {rec.evidence_scope}"
+                      + (" — rests on the aggregate deweathered change plus "
+                         "the stated reason; not proof an individual measure "
+                         "caused the change"
+                         if rec.evidence_scope == "aggregate_only" else
+                         " — measure-linked evidence attached"))
             elif sub == "status":
                 from .monitor import load_record
 
@@ -269,6 +281,9 @@ def main(argv: list[str] | None = None) -> int:
                           f"{c.deweathered_delta_pm2_5:+.2f} µg/m³ PM2.5 "
                           f"(baseline {c.baseline_window['start']}..{c.baseline_window['end']}, "
                           f"period {c.period_window['start']}..{c.period_window['end']})")
+                    print(f"  claim scope: {c.claim_scope}; measure attribution: "
+                          f"{c.measure_attribution}; verdict evidence scope: "
+                          f"{rec.evidence_scope}")
                 print(json.dumps({"plan_id": rec.plan_id, "state": rec.state.value}))
             else:
                 print(f"unknown monitor subcommand: {sub}")

@@ -355,6 +355,10 @@ def _results_body(settings: Settings) -> str:
                 f"{c.deweathered_delta_pm2_5:+.1f} µg/m³</strong></td></tr>"
                 f"<tr><th>Model R² (baseline fit)</th><td>{c.model_r_squared}</td></tr>"
                 f"<tr><th>Features</th><td>{_esc(', '.join(c.features_used))}</td></tr>"
+                f"<tr><th>Claim scope</th><td>{_esc(c.claim_scope)} — "
+                f"{_esc(c.aggregate_change_statement)}</td></tr>"
+                f"<tr><th>Measure attribution</th><td>{_esc(c.measure_attribution)} — "
+                f"{_esc(c.measure_attribution_note)}</td></tr>"
                 "</table>"
                 f"<ul>{caveats}</ul>"
             )

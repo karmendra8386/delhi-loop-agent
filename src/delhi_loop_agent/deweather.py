@@ -253,6 +253,17 @@ def compare_period(
         features_used=list(model.feature_names),
         caveats=list(model.caveats),
         raw_refs=refs,
+        claim_scope="aggregate_only",
+        aggregate_change_statement=(
+            f"Aggregate PM2.5 across the Delhi CAMS grid changed by "
+            f"{raw_delta - weather_effect:+.2f} µg/m³ on a deweathered "
+            f"basis (raw change {raw_delta:+.2f} µg/m³, of which the "
+            f"fitted weather model attributes {weather_effect:+.2f} "
+            f"µg/m³ to meteorology) between the baseline and period "
+            f"windows. This is a city-wide aggregate change; it is not, "
+            f"by itself, evidence that any individual measure worked."
+        ),
+        measure_attribution="not_established",
     )
 
 

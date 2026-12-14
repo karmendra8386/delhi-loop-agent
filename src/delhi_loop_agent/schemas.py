@@ -312,6 +312,24 @@ class DeweatherComparison(BaseModel):
     features_used: list[str] = Field(default_factory=list)
     caveats: list[str] = Field(default_factory=list)
     raw_refs: list[str] = Field(default_factory=list)
+    # Claim discipline (v2): a deweathered comparison measures the
+    # AGGREGATE change across the whole city grid between two windows.
+    # That is a different claim from "measure X worked", which requires
+    # measure-linked evidence (readings at the measure's own locations
+    # and times). The comparison states its own scope in these fields
+    # so no downstream text can quietly upgrade it.
+    claim_scope: str = "aggregate_only"
+    aggregate_change_statement: str = ""
+    measure_attribution: str = "not_established"
+    measure_attribution_note: str = (
+        "This comparison measures the aggregate, weather-normalised "
+        "change in Delhi-wide PM2.5 between the baseline and period "
+        "windows. An aggregate change is NOT evidence that any "
+        "individual measure in the plan caused it: no measure-linked "
+        "evidence (readings at the measure's locations and times, "
+        "against a comparison the measure could not have affected) is "
+        "attached to this comparison."
+    )
 
 
 class MonitorState(str, Enum):
@@ -337,6 +355,14 @@ class MonitorRecord(BaseModel):
     verdict: str | None = None  # kept | adjusted | dropped
     verdict_by: str | None = None
     verdict_reason: str | None = None
+    # What kind of evidence the verdict rests on (v2 claim discipline):
+    # "aggregate_only" — the city-wide deweathered delta plus the
+    # human's stated reason; "aggregate_plus_measure_linked" — the
+    # human additionally attached measure-linked evidence (readings at
+    # the measures' locations/times). The record never lets an
+    # aggregate delta masquerade as per-measure proof.
+    evidence_scope: str = "aggregate_only"
+    measure_evidence: list[str] = Field(default_factory=list)
 
 
 class EpisodeAccount(BaseModel):

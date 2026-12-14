@@ -45,7 +45,13 @@ MONITORING_COMMITMENT = (
     "hidden. Each measure then receives a verdict — kept / adjusted / "
     "dropped — on measured effect only: approval is not validation. "
     "Verdicts and measured effect sizes are written to the audit trail "
-    "and become priors for the next episode's plan."
+    "and become priors for the next episode's plan. Claim discipline: "
+    "the deweathered delta is an AGGREGATE, city-wide change and is "
+    "reported as aggregate change only. It is never presented as proof "
+    "that an individual measure worked; a verdict that rests on "
+    "measure-linked evidence (readings at the measure's own locations "
+    "and times) says so in the record, and a verdict without such "
+    "evidence is recorded as resting on the aggregate change alone."
 )
 
 

@@ -192,6 +192,7 @@ def record_measurement(
     _halt_guard(settings, plan_id, "monitor_record_measurement")
     record.state = MonitorState.MEASURED
     record.comparison = comparison
+    record.evidence_scope = comparison.claim_scope
     _set_measure_statuses(settings, plan_id, MeasureStatus.MEASURED)
     _save(settings, record)
     _audit(settings).record("monitor_measured", {
@@ -202,15 +203,29 @@ def record_measurement(
         "deweathered_delta_pm2_5": comparison.deweathered_delta_pm2_5,
         "weather_effect_pm2_5": comparison.weather_effect_pm2_5,
         "model_r_squared": comparison.model_r_squared,
+        "claim_scope": comparison.claim_scope,
+        "measure_attribution": comparison.measure_attribution,
     })
     return record
 
 
 def record_verdict(
-    settings: Settings, plan_id: str, verdict: str, by: str, reason: str
+    settings: Settings, plan_id: str, verdict: str, by: str, reason: str,
+    measure_evidence: list[str] | None = None,
 ) -> MonitorRecord:
     """MEASURED -> KEPT | ADJUSTED | DROPPED. Refused in any other state:
-    approval alone never promotes a measure."""
+    approval alone never promotes a measure.
+
+    Claim discipline (v2): the stored comparison measures the
+    AGGREGATE city-wide change. A verdict recorded without
+    measure-linked evidence is stored with evidence_scope
+    "aggregate_only" — the record states plainly that the verdict
+    rests on the aggregate delta and the human's reason, not on proof
+    that an individual measure caused the change. A human may attach
+    measure-linked evidence (readings at the measures' own locations
+    and times) via `measure_evidence`; only then does the record carry
+    "aggregate_plus_measure_linked".
+    """
     verdict = (verdict or "").strip().lower()
     if verdict not in _VERDICTS:
         raise ValueError(f"verdict must be one of {sorted(_VERDICTS)}")
@@ -218,6 +233,7 @@ def record_verdict(
         raise ValueError("verdict requires --by <name> (the human deciding)")
     if not reason or not reason.strip():
         raise ValueError("A verdict requires a reason — the record must say why.")
+    evidence = [e.strip() for e in (measure_evidence or []) if e and e.strip()]
     record = load_record(settings, plan_id)
     if record.state is not MonitorState.MEASURED:
         raise MonitorError(
@@ -231,6 +247,10 @@ def record_verdict(
     record.verdict = verdict
     record.verdict_by = by.strip()
     record.verdict_reason = reason.strip()
+    record.measure_evidence = evidence
+    record.evidence_scope = (
+        "aggregate_plus_measure_linked" if evidence else "aggregate_only"
+    )
     _set_measure_statuses(settings, plan_id, MeasureStatus(verdict))
     _save(settings, record)
     _audit(settings).record("monitor_verdict", {
@@ -238,6 +258,8 @@ def record_verdict(
         "verdict": verdict,
         "by": record.verdict_by,
         "reason": record.verdict_reason,
+        "evidence_scope": record.evidence_scope,
+        "measure_evidence": record.measure_evidence,
         "deweathered_delta_pm2_5": (
             record.comparison.deweathered_delta_pm2_5 if record.comparison else None
         ),

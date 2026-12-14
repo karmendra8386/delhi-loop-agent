@@ -40,3 +40,6 @@ htmlcov/
 .DS_Store
 .idea/
 .vscode/
+
+# Committed evidence traces (v2) — real run artifacts, secret-scanned
+!/traces/**/*.jsonl

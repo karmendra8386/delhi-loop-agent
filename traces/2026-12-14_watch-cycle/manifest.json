@@ -1,0 +1,4 @@
+{
+  "run_file": "run-no-episode.json",
+  "note": "Output of one live 'delhi-loop-agent watch' cycle run for v2 verification on 2026-12-14: feeds fetched and validated (22 series), no episode at the tail, no plan drafted. The cycle's audit events are the last lines of ../audit-log.jsonl."
+}

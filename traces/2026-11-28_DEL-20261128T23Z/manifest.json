@@ -1,0 +1,32 @@
+{
+  "episode_id": "DEL-20261128T23Z",
+  "run_file": "run-keyed-stations.json",
+  "plan_file": "plan-PLAN-DEL-20261128T23Z-v1.json",
+  "inputs": {
+    "air": {
+      "Delhi": "inputs/20261128T113306Z_air_hourly_delhi.json",
+      "Gurugram": "inputs/20261128T113307Z_air_hourly_gurugram.json",
+      "Noida": "inputs/20261128T113309Z_air_hourly_noida.json",
+      "Ghaziabad": "inputs/20261128T113310Z_air_hourly_ghaziabad.json",
+      "Faridabad": "inputs/20261128T113311Z_air_hourly_faridabad.json"
+    },
+    "weather": {
+      "Delhi": "inputs/20261128T113312Z_wx_hourly_delhi.json"
+    },
+    "stations": [
+      "inputs/20261128T113326Z_station_series_5665.json",
+      "inputs/20261128T113328Z_station_series_6938.json",
+      "inputs/20261128T113330Z_station_series_8915.json",
+      "inputs/20261128T113332Z_station_series_17.json",
+      "inputs/20261128T113334Z_station_series_50.json",
+      "inputs/20261128T113337Z_station_series_5586.json",
+      "inputs/20261128T113339Z_station_series_5598.json",
+      "inputs/20261128T113341Z_station_series_6356.json",
+      "inputs/20261128T113343Z_station_series_6358.json",
+      "inputs/20261128T113345Z_station_series_6929.json",
+      "inputs/20261128T113347Z_station_series_6960.json",
+      "inputs/20261128T113349Z_station_series_6980.json"
+    ],
+    "firms": "inputs/20261128T113322Z_fires_punjab_haryana.json"
+  }
+}

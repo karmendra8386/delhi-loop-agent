@@ -1,0 +1,288 @@
+{
+  "mode": "live",
+  "episode": {
+    "episode_id": "DEL-20261127T23Z",
+    "detected_at": "2026-11-27T23:00:00",
+    "city_cluster": "Delhi (CAMS grid)",
+    "cpcb_aqi_24h": 345.7,
+    "aqi_band": "Very Poor",
+    "grap_stage": 2,
+    "persistence_hours": 68,
+    "rate_of_rise_aqi_per_6h": 15.5,
+    "peak_pm2_5_ugm3": 261.7,
+    "current_pm2_5_ugm3": 221.2,
+    "evidence": {
+      "rule": "rolling 24-h CPCB AQI >= 201 for >= 6 consecutive hours, or >= 301 at the latest hour",
+      "rolling_aqi": 345.7,
+      "persistence_hours": 68,
+      "rate_of_rise_aqi_per_6h": 15.5,
+      "source": "open-meteo-cams",
+      "note": "CAMS modelled grid values for detection; attribution also consumed hourly series from 12 OpenAQ CPCB/DPCC stations (waste-burning and industry checks).",
+      "stations_used": 12
+    },
+    "raw_refs": [
+      "data/openmeteo_air/20261127T214101Z_air_hourly_delhi.json",
+      "data/openaq/20261127T214118Z_station_series_17.json",
+      "data/openaq/20261127T214119Z_station_series_50.json",
+      "data/openaq/20261127T214121Z_station_series_235.json",
+      "data/openaq/20261127T214123Z_station_series_5404.json",
+      "data/openaq/20261127T214124Z_station_series_5541.json",
+      "data/openaq/20261127T214126Z_station_series_5598.json",
+      "data/openaq/20261127T214127Z_station_series_5610.json",
+      "data/openaq/20261127T214129Z_station_series_5613.json",
+      "data/openaq/20261127T214131Z_station_series_5622.json",
+      "data/openaq/20261127T214133Z_station_series_5626.json",
+      "data/openaq/20261127T214134Z_station_series_5627.json",
+      "data/openaq/20261127T214136Z_station_series_5630.json"
+    ]
+  },
+  "attribution": {
+    "episode_id": "DEL-20261127T23Z",
+    "hypotheses": [
+      {
+        "cause": "traffic",
+        "rank": 1,
+        "score": 0.958,
+        "evidence": [
+          {
+            "cause": "traffic",
+            "signal": "no2_rush_hour_signature",
+            "finding": "NO2 averages 75 \u00b5g/m\u00b3 in rush hours (08\u201310, 18\u201321 IST) vs 16 \u00b5g/m\u00b3 midday \u2014 a 4.59\u00d7 rush-hour signature, the daily fingerprint of traffic.",
+            "strength": 1.0,
+            "raw_refs": [
+              "data/openmeteo_air/20261127T214101Z_air_hourly_delhi.json"
+            ]
+          }
+        ],
+        "counter_evidence": [
+          "Feed limitation: CAMS NO2 is modelled at grid scale, not roadside; it shows the city's traffic rhythm, not a specific corridor.",
+          "Published seasonal prior (0.72): TERI-ARAI 2018: transport 28% of winter PM2.5. CAQM synthesis: transport 19-24%. IITM DSS (via CSE), 1-8 Nov 2026: vehicles 51-53% of the LOCAL contribution on those days."
+        ]
+      },
+      {
+        "cause": "industry",
+        "rank": 2,
+        "score": 0.623,
+        "evidence": [
+          {
+            "cause": "industry",
+            "signal": "so2_level",
+            "finding": "SO2 averages 84 \u00b5g/m\u00b3 over 24 h \u2014 elevated for Delhi's grid, consistent with a combustion/industrial contribution, but not localisable from this feed. OpenAQ station SO2 corroborates the grid: median 47 \u00b5g/m\u00b3 across 8 CPCB/DPCC stations (24-h means).",
+            "strength": 0.6,
+            "raw_refs": [
+              "data/openmeteo_air/20261127T214101Z_air_hourly_delhi.json",
+              "data/openaq/20261127T214118Z_station_series_17.json",
+              "data/openaq/20261127T214119Z_station_series_50.json",
+              "data/openaq/20261127T214121Z_station_series_235.json",
+              "data/openaq/20261127T214126Z_station_series_5598.json",
+              "data/openaq/20261127T214129Z_station_series_5613.json",
+              "data/openaq/20261127T214131Z_station_series_5622.json",
+              "data/openaq/20261127T214133Z_station_series_5626.json",
+              "data/openaq/20261127T214136Z_station_series_5630.json"
+            ]
+          }
+        ],
+        "counter_evidence": [
+          "Feed limitation: Station SO2 corroborates the level, but neither the grid nor station SO2 can localise a specific industrial source or separate industry from other combustion.",
+          "Published seasonal prior (0.75): TERI-ARAI 2018: 30% of Delhi winter PM2.5 (largest single sector in that study)."
+        ]
+      },
+      {
+        "cause": "regional_inflow",
+        "rank": 3,
+        "score": 0.247,
+        "evidence": [],
+        "counter_evidence": [
+          "Wind from 81\u00b0; no upwind NCR city shows a clear lead over Delhi's rise at comparable levels in this window \u2014 the build-up looks locally generated or uniformly regional rather than a sequenced inflow.",
+          "Published seasonal prior (0.80): IITM DSS, 1-8 Nov 2026: regional inflow 54% of total PM2.5 vs 33% local. Rouse Avenue supersite: ~84% of secondary inorganic aerosol (32% of winter PM2.5) formed from precursors originating outside Delhi."
+        ]
+      },
+      {
+        "cause": "stubble_burning",
+        "rank": 4,
+        "score": 0.168,
+        "evidence": [],
+        "counter_evidence": [
+          "Only 0 FIRMS detections over Punjab+Haryana in 24 h \u2014 no significant regional burning signal.",
+          "Published seasonal prior (0.55): CAQM synthesis: biomass burning 17-23%. Seasonal average stubble share is ~5-7% annually but averages ~20% in the Oct-Nov peak window and reached 40-50% on worst individual days (SAFAR estimate 44% on 1 Nov 2019). Highly episode-dependent - the prior is a weak guide here by design."
+        ]
+      },
+      {
+        "cause": "domestic_heating",
+        "rank": 5,
+        "score": 0.138,
+        "evidence": [],
+        "counter_evidence": [
+          "Night/day PM2.5 ratio 2.29 with night temperatures averaging 16\u00b0C \u2014 no distinct cold-night heating pattern beyond the general night rise.",
+          "Feed limitation: Confounded by night-time boundary-layer trapping.",
+          "Published seasonal prior (0.35): Residential sector is a recognised winter contributor in TERI-ARAI (within the non-industry/transport/dust remainder); Rouse Avenue supersite winter speciation found biomass burning 24% (mixed residential + open burning)."
+        ]
+      },
+      {
+        "cause": "waste_burning",
+        "rank": 6,
+        "score": 0.13,
+        "evidence": [],
+        "counter_evidence": [
+          "No localised night spikes across 12 OpenAQ stations: night PM2.5 rises broadly uniformly (highest station night mean 235 \u00b5g/m\u00b3 at DTU, New Delhi - CPCB), consistent with citywide trapping rather than neighbourhood burning.",
+          "Feed limitation: PM2.5 alone cannot prove the local source was burning waste rather than another neighbourhood combustion source; it localises the spike, it does not identify the fuel.",
+          "Published seasonal prior (0.30): No robust standalone published share; open waste burning is folded into 'other/biomass' categories in the major studies. Deliberately low prior: the signal check must carry it."
+        ]
+      },
+      {
+        "cause": "construction_dust",
+        "rank": 7,
+        "score": 0.068,
+        "evidence": [],
+        "counter_evidence": [
+          "PM10/PM2.5 ratio is 1.01 and CAMS dust is 2 \u00b5g/m\u00b3 \u2014 fine particles dominate; a dust-driven episode would show a ratio well above 1.5.",
+          "Feed limitation: CAMS dust is a modelled aerosol component, not a ground measurement.",
+          "Published seasonal prior (0.45): TERI-ARAI 2018: dust (road + construction + soil) 17% of winter PM2.5; dust dominates in summer (38%) instead."
+        ]
+      },
+      {
+        "cause": "fireworks",
+        "rank": 8,
+        "score": 0.058,
+        "evidence": [],
+        "counter_evidence": [
+          "No single-night simultaneous spike across the NCR cities (latest-night vs previous-night peak ratios: 1.6\u00d7, 1.7\u00d7, 1.7\u00d7, 1.4\u00d7, 1.7\u00d7).",
+          "Published seasonal prior (0.10): Negligible outside the Diwali window; on the Diwali peak day (8 Nov 2026) IITM DSS attributed 71.1% of Delhi's load to firecrackers, falling to ~7.4% two days later. Date-gated: the signal check, not the prior, must fire."
+        ]
+      }
+    ],
+    "margin_note": "traffic leads industry by 0.34 (separation threshold 0.10).",
+    "top_two_separable": true,
+    "signal_results": [
+      {
+        "cause": "stubble_burning",
+        "check": "firms_counts_wind_alignment",
+        "status": "not_supported",
+        "strength": 0.1,
+        "finding": "Only 0 FIRMS detections over Punjab+Haryana in 24 h \u2014 no significant regional burning signal.",
+        "limitation": null,
+        "raw_refs": [
+          "data/firms/20261127T214113Z_fires_punjab_haryana.json"
+        ]
+      },
+      {
+        "cause": "traffic",
+        "check": "no2_rush_hour_signature",
+        "status": "supported",
+        "strength": 1.0,
+        "finding": "NO2 averages 75 \u00b5g/m\u00b3 in rush hours (08\u201310, 18\u201321 IST) vs 16 \u00b5g/m\u00b3 midday \u2014 a 4.59\u00d7 rush-hour signature, the daily fingerprint of traffic.",
+        "limitation": "CAMS NO2 is modelled at grid scale, not roadside; it shows the city's traffic rhythm, not a specific corridor.",
+        "raw_refs": [
+          "data/openmeteo_air/20261127T214101Z_air_hourly_delhi.json"
+        ]
+      },
+      {
+        "cause": "construction_dust",
+        "check": "pm_ratio_and_cams_dust",
+        "status": "not_supported",
+        "strength": 0.0,
+        "finding": "PM10/PM2.5 ratio is 1.01 and CAMS dust is 2 \u00b5g/m\u00b3 \u2014 fine particles dominate; a dust-driven episode would show a ratio well above 1.5.",
+        "limitation": "CAMS dust is a modelled aerosol component, not a ground measurement.",
+        "raw_refs": [
+          "data/openmeteo_air/20261127T214101Z_air_hourly_delhi.json"
+        ]
+      },
+      {
+        "cause": "industry",
+        "check": "so2_level",
+        "status": "supported",
+        "strength": 0.6,
+        "finding": "SO2 averages 84 \u00b5g/m\u00b3 over 24 h \u2014 elevated for Delhi's grid, consistent with a combustion/industrial contribution, but not localisable from this feed. OpenAQ station SO2 corroborates the grid: median 47 \u00b5g/m\u00b3 across 8 CPCB/DPCC stations (24-h means).",
+        "limitation": "Station SO2 corroborates the level, but neither the grid nor station SO2 can localise a specific industrial source or separate industry from other combustion.",
+        "raw_refs": [
+          "data/openmeteo_air/20261127T214101Z_air_hourly_delhi.json",
+          "data/openaq/20261127T214118Z_station_series_17.json",
+          "data/openaq/20261127T214119Z_station_series_50.json",
+          "data/openaq/20261127T214121Z_station_series_235.json",
+          "data/openaq/20261127T214126Z_station_series_5598.json",
+          "data/openaq/20261127T214129Z_station_series_5613.json",
+          "data/openaq/20261127T214131Z_station_series_5622.json",
+          "data/openaq/20261127T214133Z_station_series_5626.json",
+          "data/openaq/20261127T214136Z_station_series_5630.json"
+        ]
+      },
+      {
+        "cause": "waste_burning",
+        "check": "localised_night_spikes",
+        "status": "not_supported",
+        "strength": 0.1,
+        "finding": "No localised night spikes across 12 OpenAQ stations: night PM2.5 rises broadly uniformly (highest station night mean 235 \u00b5g/m\u00b3 at DTU, New Delhi - CPCB), consistent with citywide trapping rather than neighbourhood burning.",
+        "limitation": "PM2.5 alone cannot prove the local source was burning waste rather than another neighbourhood combustion source; it localises the spike, it does not identify the fuel.",
+        "raw_refs": [
+          "data/openmeteo_air/20261127T214101Z_air_hourly_delhi.json",
+          "data/openaq/20261127T214118Z_station_series_17.json",
+          "data/openaq/20261127T214119Z_station_series_50.json",
+          "data/openaq/20261127T214121Z_station_series_235.json",
+          "data/openaq/20261127T214123Z_station_series_5404.json",
+          "data/openaq/20261127T214124Z_station_series_5541.json",
+          "data/openaq/20261127T214126Z_station_series_5598.json",
+          "data/openaq/20261127T214127Z_station_series_5610.json",
+          "data/openaq/20261127T214129Z_station_series_5613.json",
+          "data/openaq/20261127T214131Z_station_series_5622.json",
+          "data/openaq/20261127T214133Z_station_series_5626.json",
+          "data/openaq/20261127T214134Z_station_series_5627.json",
+          "data/openaq/20261127T214136Z_station_series_5630.json"
+        ]
+      },
+      {
+        "cause": "domestic_heating",
+        "check": "cold_night_pattern",
+        "status": "not_supported",
+        "strength": 0.1,
+        "finding": "Night/day PM2.5 ratio 2.29 with night temperatures averaging 16\u00b0C \u2014 no distinct cold-night heating pattern beyond the general night rise.",
+        "limitation": "Confounded by night-time boundary-layer trapping.",
+        "raw_refs": [
+          "data/openmeteo_air/20261127T214101Z_air_hourly_delhi.json"
+        ]
+      },
+      {
+        "cause": "fireworks",
+        "check": "single_night_simultaneity",
+        "status": "not_supported",
+        "strength": 0.05,
+        "finding": "No single-night simultaneous spike across the NCR cities (latest-night vs previous-night peak ratios: 1.6\u00d7, 1.7\u00d7, 1.7\u00d7, 1.4\u00d7, 1.7\u00d7).",
+        "limitation": null,
+        "raw_refs": [
+          "data/openmeteo_air/20261127T214101Z_air_hourly_delhi.json",
+          "data/openmeteo_air/20261127T214102Z_air_hourly_gurugram.json",
+          "data/openmeteo_air/20261127T214104Z_air_hourly_noida.json",
+          "data/openmeteo_air/20261127T214105Z_air_hourly_ghaziabad.json",
+          "data/openmeteo_air/20261127T214106Z_air_hourly_faridabad.json"
+        ]
+      },
+      {
+        "cause": "regional_inflow",
+        "check": "upwind_city_sequencing",
+        "status": "not_supported",
+        "strength": 0.15,
+        "finding": "Wind from 81\u00b0; no upwind NCR city shows a clear lead over Delhi's rise at comparable levels in this window \u2014 the build-up looks locally generated or uniformly regional rather than a sequenced inflow.",
+        "limitation": null,
+        "raw_refs": [
+          "data/openmeteo_air/20261127T214101Z_air_hourly_delhi.json",
+          "data/openmeteo_air/20261127T214102Z_air_hourly_gurugram.json",
+          "data/openmeteo_air/20261127T214104Z_air_hourly_noida.json",
+          "data/openmeteo_air/20261127T214105Z_air_hourly_ghaziabad.json",
+          "data/openmeteo_air/20261127T214106Z_air_hourly_faridabad.json"
+        ]
+      }
+    ],
+    "amplifier": {
+      "severity": 0.93,
+      "factors": [
+        "Boundary layer is only 15 m \u2014 a shallow lid traps emissions near the ground (strong amplifier).",
+        "Wind 1 km/h \u2014 near-stagnant; pollution accumulates instead of dispersing.",
+        "Temperature 14\u00b0C (winter night cooling strengthens surface inversions)."
+      ]
+    },
+    "weather_amplifiers": [
+      "Boundary layer is only 15 m \u2014 a shallow lid traps emissions near the ground (strong amplifier).",
+      "Wind 1 km/h \u2014 near-stagnant; pollution accumulates instead of dispersing.",
+      "Temperature 14\u00b0C (winter night cooling strengthens surface inversions)."
+    ]
+  }
+}

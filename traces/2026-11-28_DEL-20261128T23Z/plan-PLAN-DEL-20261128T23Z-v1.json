@@ -1,0 +1,390 @@
+{
+  "plan_id": "PLAN-DEL-20261128T23Z-v1",
+  "episode_id": "DEL-20261128T23Z",
+  "version": 1,
+  "status": "pending_approval",
+  "created_at": "2026-11-28T11:11:20.648704Z",
+  "recommended_grap_stage": 2,
+  "trigger_summary": "Measured trigger: rolling 24-h CPCB AQI 348.9 (Very Poor) \u2014 at/above the Poor threshold for 73 consecutive hours. The measured band maps to GRAP Stage 2; GRAP additionally authorises forecast-based early invocation of Stages II\u2013IV. Source: open-meteo-cams (CAMS modelled grid; station truth via OpenAQ when keyed).",
+  "current_readings": {
+    "city_cluster": "Delhi (CAMS grid)",
+    "detected_at": "2026-11-28T23:00:00",
+    "cpcb_aqi_24h": 348.9,
+    "aqi_band": "Very Poor",
+    "current_pm2_5_ugm3": 184.9,
+    "peak_pm2_5_ugm3": 245.9,
+    "persistence_hours": 73,
+    "rate_of_rise_aqi_per_6h": 0.4
+  },
+  "forecast_line": "Episode is holding (rolling AQI moving 0.4 per 6 h); it has persisted 73 h at or above the Poor threshold. Dispersion conditions are severely unfavourable \u2014 without a weather change, emissions cuts are fighting a closed lid.",
+  "evidence_pack_ref": "data/runs/20261128T111114Z_live.json",
+  "ranked_causes": [
+    {
+      "cause": "traffic",
+      "rank": 1,
+      "score": 0.958,
+      "evidence": [
+        {
+          "cause": "traffic",
+          "signal": "no2_rush_hour_signature",
+          "finding": "NO2 averages 83 \u00b5g/m\u00b3 in rush hours (08\u201310, 18\u201321 IST) vs 18 \u00b5g/m\u00b3 midday \u2014 a 4.63\u00d7 rush-hour signature, the daily fingerprint of traffic.",
+          "strength": 1.0,
+          "raw_refs": [
+            "data/openmeteo_air/20261128T111035Z_air_hourly_delhi.json"
+          ]
+        }
+      ],
+      "counter_evidence": [
+        "Feed limitation: CAMS NO2 is modelled at grid scale, not roadside; it shows the city's traffic rhythm, not a specific corridor.",
+        "Published seasonal prior (0.72): TERI-ARAI 2018: transport 28% of winter PM2.5. CAQM synthesis: transport 19-24%. IITM DSS (via CSE), 1-8 Nov 2026: vehicles 51-53% of the LOCAL contribution on those days."
+      ]
+    },
+    {
+      "cause": "waste_burning",
+      "rank": 2,
+      "score": 0.64,
+      "evidence": [
+        {
+          "cause": "waste_burning",
+          "signal": "localised_night_spikes",
+          "finding": "Localised night-time spikes at 3 of 12 OpenAQ stations: Wazirpur, Delhi - DPCC (night mean 190 \u00b5g/m\u00b3 vs 140 at peer stations, night peak 238); Punjabi Bagh, Delhi - DPCC (night mean 233 \u00b5g/m\u00b3 vs 140 at peer stations, night peak 379); Sector - 125, Noida, UP - UPPCB (night mean 205 \u00b5g/m\u00b3 vs 140 at peer stations, night peak 992) \u2014 the neighbourhood-source signature of waste burning.",
+          "strength": 0.7,
+          "raw_refs": [
+            "data/openmeteo_air/20261128T111035Z_air_hourly_delhi.json",
+            "data/openaq/20261128T111052Z_station_series_5665.json",
+            "data/openaq/20261128T111054Z_station_series_6938.json",
+            "data/openaq/20261128T111056Z_station_series_8915.json",
+            "data/openaq/20261128T111058Z_station_series_17.json",
+            "data/openaq/20261128T111100Z_station_series_50.json",
+            "data/openaq/20261128T111102Z_station_series_5586.json",
+            "data/openaq/20261128T111104Z_station_series_5598.json",
+            "data/openaq/20261128T111106Z_station_series_6356.json",
+            "data/openaq/20261128T111108Z_station_series_6358.json",
+            "data/openaq/20261128T111110Z_station_series_6929.json",
+            "data/openaq/20261128T111112Z_station_series_6960.json",
+            "data/openaq/20261128T111114Z_station_series_6980.json"
+          ]
+        }
+      ],
+      "counter_evidence": [
+        "Feed limitation: PM2.5 alone cannot prove the local source was burning waste rather than another neighbourhood combustion source; it localises the spike, it does not identify the fuel.",
+        "Published seasonal prior (0.30): No robust standalone published share; open waste burning is folded into 'other/biomass' categories in the major studies. Deliberately low prior: the signal check must carry it."
+      ]
+    },
+    {
+      "cause": "industry",
+      "rank": 3,
+      "score": 0.623,
+      "evidence": [
+        {
+          "cause": "industry",
+          "signal": "so2_level",
+          "finding": "SO2 averages 65 \u00b5g/m\u00b3 over 24 h \u2014 elevated for Delhi's grid, consistent with a combustion/industrial contribution, but not localisable from this feed. OpenAQ station SO2 corroborates the grid: median 35 \u00b5g/m\u00b3 across 12 CPCB/DPCC stations (24-h means).",
+          "strength": 0.6,
+          "raw_refs": [
+            "data/openmeteo_air/20261128T111035Z_air_hourly_delhi.json",
+            "data/openaq/20261128T111052Z_station_series_5665.json",
+            "data/openaq/20261128T111054Z_station_series_6938.json",
+            "data/openaq/20261128T111056Z_station_series_8915.json",
+            "data/openaq/20261128T111058Z_station_series_17.json",
+            "data/openaq/20261128T111100Z_station_series_50.json",
+            "data/openaq/20261128T111102Z_station_series_5586.json",
+            "data/openaq/20261128T111104Z_station_series_5598.json",
+            "data/openaq/20261128T111106Z_station_series_6356.json",
+            "data/openaq/20261128T111108Z_station_series_6358.json",
+            "data/openaq/20261128T111110Z_station_series_6929.json",
+            "data/openaq/20261128T111112Z_station_series_6960.json",
+            "data/openaq/20261128T111114Z_station_series_6980.json"
+          ]
+        }
+      ],
+      "counter_evidence": [
+        "Feed limitation: Station SO2 corroborates the level, but neither the grid nor station SO2 can localise a specific industrial source or separate industry from other combustion.",
+        "Published seasonal prior (0.75): TERI-ARAI 2018: 30% of Delhi winter PM2.5 (largest single sector in that study)."
+      ]
+    },
+    {
+      "cause": "regional_inflow",
+      "rank": 4,
+      "score": 0.247,
+      "evidence": [],
+      "counter_evidence": [
+        "Wind from 37\u00b0; no upwind NCR city shows a clear lead over Delhi's rise at comparable levels in this window \u2014 the build-up looks locally generated or uniformly regional rather than a sequenced inflow.",
+        "Published seasonal prior (0.80): IITM DSS, 1-8 Nov 2026: regional inflow 54% of total PM2.5 vs 33% local. Rouse Avenue supersite: ~84% of secondary inorganic aerosol (32% of winter PM2.5) formed from precursors originating outside Delhi."
+      ]
+    },
+    {
+      "cause": "stubble_burning",
+      "rank": 5,
+      "score": 0.168,
+      "evidence": [],
+      "counter_evidence": [
+        "Only 0 FIRMS detections over Punjab+Haryana in 24 h \u2014 no significant regional burning signal.",
+        "Published seasonal prior (0.55): CAQM synthesis: biomass burning 17-23%. Seasonal average stubble share is ~5-7% annually but averages ~20% in the Oct-Nov peak window and reached 40-50% on worst individual days (SAFAR estimate 44% on 1 Nov 2019). Highly episode-dependent - the prior is a weak guide here by design."
+      ]
+    },
+    {
+      "cause": "domestic_heating",
+      "rank": 6,
+      "score": 0.138,
+      "evidence": [],
+      "counter_evidence": [
+        "Night/day PM2.5 ratio 2.00 with night temperatures averaging 16\u00b0C \u2014 no distinct cold-night heating pattern beyond the general night rise.",
+        "Feed limitation: Confounded by night-time boundary-layer trapping.",
+        "Published seasonal prior (0.35): Residential sector is a recognised winter contributor in TERI-ARAI (within the non-industry/transport/dust remainder); Rouse Avenue supersite winter speciation found biomass burning 24% (mixed residential + open burning)."
+      ]
+    },
+    {
+      "cause": "construction_dust",
+      "rank": 7,
+      "score": 0.068,
+      "evidence": [],
+      "counter_evidence": [
+        "PM10/PM2.5 ratio is 1.01 and CAMS dust is 3 \u00b5g/m\u00b3 \u2014 fine particles dominate; a dust-driven episode would show a ratio well above 1.5.",
+        "Feed limitation: CAMS dust is a modelled aerosol component, not a ground measurement.",
+        "Published seasonal prior (0.45): TERI-ARAI 2018: dust (road + construction + soil) 17% of winter PM2.5; dust dominates in summer (38%) instead."
+      ]
+    },
+    {
+      "cause": "fireworks",
+      "rank": 8,
+      "score": 0.058,
+      "evidence": [],
+      "counter_evidence": [
+        "No single-night simultaneous spike across the NCR cities (latest-night vs previous-night peak ratios: 1.1\u00d7, 1.1\u00d7, 1.1\u00d7, 1.1\u00d7, 1.1\u00d7).",
+        "Published seasonal prior (0.10): Negligible outside the Diwali window; on the Diwali peak day (8 Nov 2026) IITM DSS attributed 71.1% of Delhi's load to firecrackers, falling to ~7.4% two days later. Date-gated: the signal check, not the prior, must fire."
+      ]
+    }
+  ],
+  "margin_note": "traffic leads waste burning by 0.32 (separation threshold 0.10).",
+  "open_caveats": [],
+  "amplifier_note": "Weather amplifier severity 0.90 (an amplifier, never a cause): Boundary layer is only 15 m \u2014 a shallow lid traps emissions near the ground (strong amplifier). Wind 2 km/h \u2014 near-stagnant; pollution accumulates instead of dispersing. Temperature 14\u00b0C (winter night cooling strengthens surface inversions).",
+  "horizon_a": [
+    {
+      "control_id": "traffic-a1",
+      "cause": "traffic",
+      "action": "Targeted restrictions on the oldest, highest-emitting vehicle classes (BS-III petrol / BS-IV diesel first) on the worst corridors \u2014 corridor- and class-targeted, not a blunt citywide ban",
+      "owner": "Delhi Transport Department (CAQM direction)",
+      "horizon": "A",
+      "grap_anchor": "GRAP Stage III \u2014 BS-III petrol / BS-IV diesel vehicle bans; Stage IV severe+ restrictions",
+      "basis_type": "measured_precedent",
+      "expected_effect_basis": "Vehicle standards + fleet turnover were core planks of Beijing's plan (PM2.5 \u221264%, 2013\u20132023). Delhi's own odd-even 2016 measured only marginal effect \u2014 the class-targeted variant is the stronger form the evidence supports, and the plan says so.",
+      "sequence": 1,
+      "status": "proposed"
+    },
+    {
+      "control_id": "traffic-a2",
+      "cause": "traffic",
+      "action": "Public-transport surge: added bus frequency and metro capacity on the worst corridors for the episode's duration",
+      "owner": "DTC / DMRC (Delhi Metro Rail Corporation)",
+      "horizon": "A",
+      "grap_anchor": "GRAP Stage II \u2014 public-transport augmentation measures",
+      "basis_type": "measured_precedent",
+      "expected_effect_basis": "Transit expansion was a core plank of Beijing's measured PM2.5 decline (\u221264% over 2013\u20132023, 89.5 \u2192 ~32 \u00b5g/m\u00b3). Episode-scale surge effect in Delhi is not separately measured \u2014 the precedent is for the class of step.",
+      "sequence": 2,
+      "status": "proposed"
+    },
+    {
+      "control_id": "traffic-a3",
+      "cause": "traffic",
+      "action": "Parking-fee escalation and enforcement in the episode's hotspot zones",
+      "owner": "MCD / municipal corporations",
+      "horizon": "A",
+      "grap_anchor": "GRAP Stage II \u2014 parking-fee enhancement and hotspot measures",
+      "basis_type": "unproven",
+      "expected_effect_basis": "Unproven: the measure is in GRAP's Stage II table but no published Delhi measurement isolates its episode-scale effect.",
+      "sequence": 3,
+      "status": "proposed"
+    },
+    {
+      "control_id": "traffic-a4",
+      "cause": "traffic",
+      "action": "Red-light engine-off and PUC (pollution-under-control) enforcement drive at major intersections on affected corridors",
+      "owner": "Delhi Traffic Police",
+      "horizon": "A",
+      "grap_anchor": "GRAP Stage I/II \u2014 enforcement measures",
+      "basis_type": "unproven",
+      "expected_effect_basis": "Unproven at episode scale; idling reduction is mechanistically sound but unmeasured in Delhi conditions.",
+      "sequence": 4,
+      "status": "proposed"
+    },
+    {
+      "control_id": "waste-a1",
+      "cause": "waste_burning",
+      "action": "Night-patrol dispatch to the spike locations identified in the attribution evidence",
+      "owner": "MCD / municipal corporations",
+      "horizon": "A",
+      "grap_anchor": "GRAP Stage I \u2014 waste-burning ban enforcement",
+      "basis_type": "unproven",
+      "expected_effect_basis": "Unproven with a published effect size, but the profile is favourable: small share, very controllable \u2014 quick wins when it is the driver. Patrols go to measured spike locations, not a citywide sweep.",
+      "sequence": 5,
+      "status": "proposed"
+    },
+    {
+      "control_id": "waste-a2",
+      "cause": "waste_burning",
+      "action": "Hotspot enforcement at recurring open-burning locations (fines, site clearance)",
+      "owner": "MCD / DPCC",
+      "horizon": "A",
+      "grap_anchor": "GRAP Stage I \u2014 waste-burning ban enforcement",
+      "basis_type": "unproven",
+      "expected_effect_basis": "Unproven as an isolated measure; enforcement arm of waste-a1.",
+      "sequence": 6,
+      "status": "proposed"
+    },
+    {
+      "control_id": "industry-a1",
+      "cause": "industry",
+      "action": "Targeted inspection queue on the upwind industrial clusters nearest the affected stations, ordered by wind alignment",
+      "owner": "DPCC / CPCB",
+      "horizon": "A",
+      "grap_anchor": "GRAP Stage II \u2014 industrial inspections",
+      "basis_type": "unproven",
+      "expected_effect_basis": "Unproven as an isolated effect: for this cause the inspection queue IS the control \u2014 it finds and stops the non-compliant emitters; no published Delhi figure isolates its episode-scale effect.",
+      "sequence": 7,
+      "status": "proposed"
+    },
+    {
+      "control_id": "industry-a2",
+      "cause": "industry",
+      "action": "Generator-set restrictions for the episode's duration (essential services exempt)",
+      "owner": "DPCC",
+      "horizon": "A",
+      "grap_anchor": "GRAP Stage II \u2014 DG set ban/restrictions",
+      "basis_type": "unproven",
+      "expected_effect_basis": "Unproven at episode scale in published Delhi measurements; a standard GRAP Stage II measure.",
+      "sequence": 8,
+      "status": "proposed"
+    },
+    {
+      "control_id": "industry-a3",
+      "cause": "industry",
+      "action": "Fuel-use enforcement checks on small industrial boilers in the upwind clusters (coal/biomass burning outside approved fuels)",
+      "owner": "DPCC",
+      "horizon": "A",
+      "grap_anchor": "GRAP Stage II \u2014 approved-fuel enforcement",
+      "basis_type": "unproven",
+      "expected_effect_basis": "Unproven as an isolated episode measure; enforcement arm of industry-a1.",
+      "sequence": 9,
+      "status": "proposed"
+    }
+  ],
+  "horizon_b": [
+    {
+      "control_id": "traffic-b1",
+      "cause": "traffic",
+      "action": "Vehicle-class phase-out schedule for the oldest diesel fleet, with published dates",
+      "owner": "Delhi Transport Department",
+      "horizon": "B",
+      "grap_anchor": "Structural \u2014 beyond GRAP stages (GRAP is episodic; this is the standing plan Horizon B feeds)",
+      "basis_type": "measured_precedent",
+      "expected_effect_basis": "Beijing precedent: vehicle standards + fleet renewal were core planks of the measured PM2.5 fall of ~64% (89.5 \u2192 ~32 \u00b5g/m\u00b3, 2013\u20132023). Timelines are decade-scale; the plan states the first season, not a miracle.",
+      "sequence": 1,
+      "status": "proposed"
+    },
+    {
+      "control_id": "traffic-b2",
+      "cause": "traffic",
+      "action": "Bus and metro capacity expansion on the chronically worst corridors",
+      "owner": "DTC / DMRC",
+      "horizon": "B",
+      "grap_anchor": "Structural \u2014 standing plan",
+      "basis_type": "measured_precedent",
+      "expected_effect_basis": "Beijing precedent: transit expansion alongside vehicle standards in the measured \u221264% PM2.5 decline (89.5 \u2192 ~32 \u00b5g/m\u00b3, 2013\u20132023).",
+      "sequence": 2,
+      "status": "proposed"
+    },
+    {
+      "control_id": "traffic-b3",
+      "cause": "traffic",
+      "action": "Freight rerouting off residential corridors, with night-window freight scheduling",
+      "owner": "Delhi Transport Department / Delhi Traffic Police",
+      "horizon": "B",
+      "grap_anchor": "Structural \u2014 standing plan",
+      "basis_type": "unproven",
+      "expected_effect_basis": "Unproven for Delhi corridors specifically; exposure logic (emissions moved away from where people live) is the stated basis, not a measured Delhi effect.",
+      "sequence": 3,
+      "status": "proposed"
+    },
+    {
+      "control_id": "waste-b1",
+      "cause": "waste_burning",
+      "action": "Ward-level waste-collection gap fixes at the recurring spike locations (the burning is usually a collection failure first)",
+      "owner": "MCD (sanitation)",
+      "horizon": "B",
+      "grap_anchor": "Structural \u2014 standing plan",
+      "basis_type": "unproven",
+      "expected_effect_basis": "Unproven with a measured Delhi effect size; the plan banks the quick win and fixes the cause of the cause.",
+      "sequence": 4,
+      "status": "proposed"
+    },
+    {
+      "control_id": "waste-b2",
+      "cause": "waste_burning",
+      "action": "Night-patrol permanence at the recurring locations beyond episode periods",
+      "owner": "MCD",
+      "horizon": "B",
+      "grap_anchor": "Structural \u2014 standing plan",
+      "basis_type": "unproven",
+      "expected_effect_basis": "Unproven; permanence converts an episode measure into a standing deterrent.",
+      "sequence": 5,
+      "status": "proposed"
+    },
+    {
+      "control_id": "industry-b1",
+      "cause": "industry",
+      "action": "Fuel-switching deadlines for small industrial boilers: coal/biomass \u2192 gas/electric, with published dates",
+      "owner": "Delhi Department of Industries / DPCC",
+      "horizon": "B",
+      "grap_anchor": "Structural \u2014 standing plan",
+      "basis_type": "measured_precedent",
+      "expected_effect_basis": "Beijing precedent: the coal-to-gas/electric switch for industry and heating was the single largest structural lever in Beijing's measured PM2.5 decline (\u221264%, 89.5 \u2192 ~32 \u00b5g/m\u00b3, 2013\u20132023).",
+      "sequence": 6,
+      "status": "proposed"
+    },
+    {
+      "control_id": "industry-b2",
+      "cause": "industry",
+      "action": "Continuous emissions monitoring (CEMS) on the upwind industrial clusters, with public reporting",
+      "owner": "CPCB / DPCC",
+      "horizon": "B",
+      "grap_anchor": "Structural \u2014 standing plan",
+      "basis_type": "unproven",
+      "expected_effect_basis": "Unproven as a direct reducer \u2014 an enabling measure: it makes industry-a1's queue evidence-based instead of episodic.",
+      "sequence": 7,
+      "status": "proposed"
+    }
+  ],
+  "amplifier_response": [
+    {
+      "control_id": "amplifier-a1",
+      "cause": null,
+      "action": "Escalate the GRAP stage early: recommend invocation of the next stage ahead of the measured trigger while the stagnation persists, using GRAP's forecast-based early-invocation provision",
+      "owner": "CAQM / GRAP sub-committee",
+      "horizon": "A",
+      "grap_anchor": "GRAP forecast-based early invocation (stages trigger ahead on projected AQI)",
+      "basis_type": "preparedness",
+      "expected_effect_basis": "Preparedness \u2014 the control is timing: acting before the trap closes instead of after. Nov 2024 showed the cost of the lag (Stage IV invoked the evening AQI hit 457, effective next morning at 481).",
+      "sequence": 1,
+      "status": "proposed"
+    },
+    {
+      "control_id": "amplifier-a2",
+      "cause": null,
+      "action": "Exposure advisories and vulnerable-facility protection while the inversion/stagnation holds",
+      "owner": "Delhi Government (Health / Education departments)",
+      "horizon": "A",
+      "grap_anchor": "GRAP advisory layer",
+      "basis_type": "preparedness",
+      "expected_effect_basis": "Preparedness: no emission control exists for weather; protection is the honest response.",
+      "sequence": 2,
+      "status": "proposed"
+    }
+  ],
+  "ceiling_statement": null,
+  "monitoring_commitment": "Impact monitoring commitment: after approval, the affected stations (Delhi CAMS grid, plus CPCB/DPCC station readings via OpenAQ when keyed) are followed through the measures' window. The reported effect is the DEWEATHERED before/after delta \u2014 meteorological normalisation after Grange & Carslaw (2019), the published standard used to evaluate London's ULEZ and lockdown effects \u2014 with the RAW delta always shown beside it so the weather's share is visible, never hidden. Each measure then receives a verdict \u2014 kept / adjusted / dropped \u2014 on measured effect only: approval is not validation. Verdicts and measured effect sizes are written to the audit trail and become priors for the next episode's plan.",
+  "narrative": null,
+  "narrative_source": null,
+  "decision": null,
+  "plan_hash": "7ddfc37c774299be0399c925fca94ffb3aea3563bbbb832f753edb0edc4faf13"
+}

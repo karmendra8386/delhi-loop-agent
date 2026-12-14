@@ -1,0 +1,496 @@
+{
+  "mode": "live",
+  "episode": null,
+  "attribution": null,
+  "feed_validation": [
+    {
+      "feed": "open-meteo-cams",
+      "subject": "Delhi",
+      "n_points": 96,
+      "start": "2026-12-11T00:00:00",
+      "end": "2026-12-14T23:00:00",
+      "monotonic": true,
+      "out_of_order_steps": 0,
+      "duplicate_timestamps": 0,
+      "gaps": [],
+      "future_timestamps": 2,
+      "non_finite_values": 0,
+      "out_of_range_values": 0,
+      "values_nulled": 0,
+      "issues": [
+        "2 timestamp(s) in the future"
+      ]
+    },
+    {
+      "feed": "open-meteo-cams",
+      "subject": "Gurugram",
+      "n_points": 96,
+      "start": "2026-12-11T00:00:00",
+      "end": "2026-12-14T23:00:00",
+      "monotonic": true,
+      "out_of_order_steps": 0,
+      "duplicate_timestamps": 0,
+      "gaps": [],
+      "future_timestamps": 2,
+      "non_finite_values": 0,
+      "out_of_range_values": 0,
+      "values_nulled": 0,
+      "issues": [
+        "2 timestamp(s) in the future"
+      ]
+    },
+    {
+      "feed": "open-meteo-cams",
+      "subject": "Noida",
+      "n_points": 96,
+      "start": "2026-12-11T00:00:00",
+      "end": "2026-12-14T23:00:00",
+      "monotonic": true,
+      "out_of_order_steps": 0,
+      "duplicate_timestamps": 0,
+      "gaps": [],
+      "future_timestamps": 2,
+      "non_finite_values": 0,
+      "out_of_range_values": 0,
+      "values_nulled": 0,
+      "issues": [
+        "2 timestamp(s) in the future"
+      ]
+    },
+    {
+      "feed": "open-meteo-cams",
+      "subject": "Ghaziabad",
+      "n_points": 96,
+      "start": "2026-12-11T00:00:00",
+      "end": "2026-12-14T23:00:00",
+      "monotonic": true,
+      "out_of_order_steps": 0,
+      "duplicate_timestamps": 0,
+      "gaps": [],
+      "future_timestamps": 2,
+      "non_finite_values": 0,
+      "out_of_range_values": 0,
+      "values_nulled": 0,
+      "issues": [
+        "2 timestamp(s) in the future"
+      ]
+    },
+    {
+      "feed": "open-meteo-cams",
+      "subject": "Faridabad",
+      "n_points": 96,
+      "start": "2026-12-11T00:00:00",
+      "end": "2026-12-14T23:00:00",
+      "monotonic": true,
+      "out_of_order_steps": 0,
+      "duplicate_timestamps": 0,
+      "gaps": [],
+      "future_timestamps": 2,
+      "non_finite_values": 0,
+      "out_of_range_values": 0,
+      "values_nulled": 0,
+      "issues": [
+        "2 timestamp(s) in the future"
+      ]
+    },
+    {
+      "feed": "open-meteo",
+      "subject": "Delhi",
+      "n_points": 96,
+      "start": "2026-12-11T00:00:00",
+      "end": "2026-12-14T23:00:00",
+      "monotonic": true,
+      "out_of_order_steps": 0,
+      "duplicate_timestamps": 0,
+      "gaps": [],
+      "future_timestamps": 2,
+      "non_finite_values": 0,
+      "out_of_range_values": 0,
+      "values_nulled": 0,
+      "issues": [
+        "2 timestamp(s) in the future"
+      ]
+    },
+    {
+      "feed": "open-meteo",
+      "subject": "Gurugram",
+      "n_points": 96,
+      "start": "2026-12-11T00:00:00",
+      "end": "2026-12-14T23:00:00",
+      "monotonic": true,
+      "out_of_order_steps": 0,
+      "duplicate_timestamps": 0,
+      "gaps": [],
+      "future_timestamps": 2,
+      "non_finite_values": 0,
+      "out_of_range_values": 0,
+      "values_nulled": 0,
+      "issues": [
+        "2 timestamp(s) in the future"
+      ]
+    },
+    {
+      "feed": "open-meteo",
+      "subject": "Noida",
+      "n_points": 96,
+      "start": "2026-12-11T00:00:00",
+      "end": "2026-12-14T23:00:00",
+      "monotonic": true,
+      "out_of_order_steps": 0,
+      "duplicate_timestamps": 0,
+      "gaps": [],
+      "future_timestamps": 2,
+      "non_finite_values": 0,
+      "out_of_range_values": 0,
+      "values_nulled": 0,
+      "issues": [
+        "2 timestamp(s) in the future"
+      ]
+    },
+    {
+      "feed": "open-meteo",
+      "subject": "Ghaziabad",
+      "n_points": 96,
+      "start": "2026-12-11T00:00:00",
+      "end": "2026-12-14T23:00:00",
+      "monotonic": true,
+      "out_of_order_steps": 0,
+      "duplicate_timestamps": 0,
+      "gaps": [],
+      "future_timestamps": 2,
+      "non_finite_values": 0,
+      "out_of_range_values": 0,
+      "values_nulled": 0,
+      "issues": [
+        "2 timestamp(s) in the future"
+      ]
+    },
+    {
+      "feed": "open-meteo",
+      "subject": "Faridabad",
+      "n_points": 96,
+      "start": "2026-12-11T00:00:00",
+      "end": "2026-12-14T23:00:00",
+      "monotonic": true,
+      "out_of_order_steps": 0,
+      "duplicate_timestamps": 0,
+      "gaps": [],
+      "future_timestamps": 2,
+      "non_finite_values": 0,
+      "out_of_range_values": 0,
+      "values_nulled": 0,
+      "issues": [
+        "2 timestamp(s) in the future"
+      ]
+    },
+    {
+      "feed": "openaq",
+      "subject": "R K Puram, Delhi - DPCC",
+      "n_points": 58,
+      "start": "2026-12-11T21:30:00",
+      "end": "2026-12-14T17:30:00",
+      "monotonic": true,
+      "out_of_order_steps": 0,
+      "duplicate_timestamps": 0,
+      "gaps": [
+        {
+          "after": "2026-12-13T16:30:00",
+          "before": "2026-12-14T04:30:00",
+          "missing_hours": 11
+        }
+      ],
+      "future_timestamps": 0,
+      "non_finite_values": 0,
+      "out_of_range_values": 0,
+      "values_nulled": 0,
+      "issues": [
+        "1 timestamp gap(s), 11 hour(s) missing (flagged, never interpolated)"
+      ]
+    },
+    {
+      "feed": "openaq",
+      "subject": "Punjabi Bagh, Delhi - DPCC",
+      "n_points": 58,
+      "start": "2026-12-11T21:30:00",
+      "end": "2026-12-14T17:30:00",
+      "monotonic": true,
+      "out_of_order_steps": 0,
+      "duplicate_timestamps": 0,
+      "gaps": [
+        {
+          "after": "2026-12-13T16:30:00",
+          "before": "2026-12-14T04:30:00",
+          "missing_hours": 11
+        }
+      ],
+      "future_timestamps": 0,
+      "non_finite_values": 0,
+      "out_of_range_values": 0,
+      "values_nulled": 0,
+      "issues": [
+        "1 timestamp gap(s), 11 hour(s) missing (flagged, never interpolated)"
+      ]
+    },
+    {
+      "feed": "openaq",
+      "subject": "Anand Vihar, New Delhi - DPCC",
+      "n_points": 58,
+      "start": "2026-12-11T21:30:00",
+      "end": "2026-12-14T17:30:00",
+      "monotonic": true,
+      "out_of_order_steps": 0,
+      "duplicate_timestamps": 0,
+      "gaps": [
+        {
+          "after": "2026-12-13T16:30:00",
+          "before": "2026-12-14T04:30:00",
+          "missing_hours": 11
+        }
+      ],
+      "future_timestamps": 0,
+      "non_finite_values": 0,
+      "out_of_range_values": 0,
+      "values_nulled": 0,
+      "issues": [
+        "1 timestamp gap(s), 11 hour(s) missing (flagged, never interpolated)"
+      ]
+    },
+    {
+      "feed": "openaq",
+      "subject": "Pusa, Delhi - IMD",
+      "n_points": 58,
+      "start": "2026-12-11T21:30:00",
+      "end": "2026-12-14T17:30:00",
+      "monotonic": true,
+      "out_of_order_steps": 0,
+      "duplicate_timestamps": 0,
+      "gaps": [
+        {
+          "after": "2026-12-13T16:30:00",
+          "before": "2026-12-14T04:30:00",
+          "missing_hours": 11
+        }
+      ],
+      "future_timestamps": 0,
+      "non_finite_values": 0,
+      "out_of_range_values": 0,
+      "values_nulled": 0,
+      "issues": [
+        "1 timestamp gap(s), 11 hour(s) missing (flagged, never interpolated)"
+      ]
+    },
+    {
+      "feed": "openaq",
+      "subject": "Burari Crossing, New Delhi - IMD",
+      "n_points": 54,
+      "start": "2026-12-11T21:30:00",
+      "end": "2026-12-14T17:30:00",
+      "monotonic": true,
+      "out_of_order_steps": 0,
+      "duplicate_timestamps": 0,
+      "gaps": [
+        {
+          "after": "2026-12-13T16:30:00",
+          "before": "2026-12-14T04:30:00",
+          "missing_hours": 11
+        },
+        {
+          "after": "2026-12-14T06:30:00",
+          "before": "2026-12-14T11:30:00",
+          "missing_hours": 4
+        }
+      ],
+      "future_timestamps": 0,
+      "non_finite_values": 0,
+      "out_of_range_values": 0,
+      "values_nulled": 0,
+      "issues": [
+        "2 timestamp gap(s), 15 hour(s) missing (flagged, never interpolated)"
+      ]
+    },
+    {
+      "feed": "openaq",
+      "subject": "Aya Nagar, New Delhi - IMD",
+      "n_points": 56,
+      "start": "2026-12-11T21:30:00",
+      "end": "2026-12-14T17:30:00",
+      "monotonic": true,
+      "out_of_order_steps": 0,
+      "duplicate_timestamps": 0,
+      "gaps": [
+        {
+          "after": "2026-12-13T16:30:00",
+          "before": "2026-12-14T06:30:00",
+          "missing_hours": 13
+        }
+      ],
+      "future_timestamps": 0,
+      "non_finite_values": 0,
+      "out_of_range_values": 0,
+      "values_nulled": 0,
+      "issues": [
+        "1 timestamp gap(s), 13 hour(s) missing (flagged, never interpolated)"
+      ]
+    },
+    {
+      "feed": "openaq",
+      "subject": "Sirifort, Delhi - CPCB",
+      "n_points": 58,
+      "start": "2026-12-11T21:30:00",
+      "end": "2026-12-14T17:30:00",
+      "monotonic": true,
+      "out_of_order_steps": 0,
+      "duplicate_timestamps": 0,
+      "gaps": [
+        {
+          "after": "2026-12-13T16:30:00",
+          "before": "2026-12-14T04:30:00",
+          "missing_hours": 11
+        }
+      ],
+      "future_timestamps": 0,
+      "non_finite_values": 0,
+      "out_of_range_values": 0,
+      "values_nulled": 0,
+      "issues": [
+        "1 timestamp gap(s), 11 hour(s) missing (flagged, never interpolated)"
+      ]
+    },
+    {
+      "feed": "openaq",
+      "subject": "Sector - 125, Noida, UP - UPPCB",
+      "n_points": 58,
+      "start": "2026-12-11T21:30:00",
+      "end": "2026-12-14T17:30:00",
+      "monotonic": true,
+      "out_of_order_steps": 0,
+      "duplicate_timestamps": 0,
+      "gaps": [
+        {
+          "after": "2026-12-13T16:30:00",
+          "before": "2026-12-14T04:30:00",
+          "missing_hours": 11
+        }
+      ],
+      "future_timestamps": 0,
+      "non_finite_values": 0,
+      "out_of_range_values": 0,
+      "values_nulled": 0,
+      "issues": [
+        "1 timestamp gap(s), 11 hour(s) missing (flagged, never interpolated)"
+      ]
+    },
+    {
+      "feed": "openaq",
+      "subject": "North Campus, DU, Delhi - IMD",
+      "n_points": 58,
+      "start": "2026-12-11T21:30:00",
+      "end": "2026-12-14T17:30:00",
+      "monotonic": true,
+      "out_of_order_steps": 0,
+      "duplicate_timestamps": 0,
+      "gaps": [
+        {
+          "after": "2026-12-13T16:30:00",
+          "before": "2026-12-14T04:30:00",
+          "missing_hours": 11
+        }
+      ],
+      "future_timestamps": 0,
+      "non_finite_values": 0,
+      "out_of_range_values": 0,
+      "values_nulled": 0,
+      "issues": [
+        "1 timestamp gap(s), 11 hour(s) missing (flagged, never interpolated)"
+      ]
+    },
+    {
+      "feed": "openaq",
+      "subject": "ITO, New Delhi - CPCB",
+      "n_points": 58,
+      "start": "2026-12-11T21:30:00",
+      "end": "2026-12-14T17:30:00",
+      "monotonic": true,
+      "out_of_order_steps": 0,
+      "duplicate_timestamps": 0,
+      "gaps": [
+        {
+          "after": "2026-12-13T16:30:00",
+          "before": "2026-12-14T04:30:00",
+          "missing_hours": 11
+        }
+      ],
+      "future_timestamps": 0,
+      "non_finite_values": 0,
+      "out_of_range_values": 0,
+      "values_nulled": 0,
+      "issues": [
+        "1 timestamp gap(s), 11 hour(s) missing (flagged, never interpolated)"
+      ]
+    },
+    {
+      "feed": "openaq",
+      "subject": "Sector - 62, Noida, UP - IMD",
+      "n_points": 58,
+      "start": "2026-12-11T21:30:00",
+      "end": "2026-12-14T17:30:00",
+      "monotonic": true,
+      "out_of_order_steps": 0,
+      "duplicate_timestamps": 0,
+      "gaps": [
+        {
+          "after": "2026-12-13T16:30:00",
+          "before": "2026-12-14T04:30:00",
+          "missing_hours": 11
+        }
+      ],
+      "future_timestamps": 0,
+      "non_finite_values": 0,
+      "out_of_range_values": 0,
+      "values_nulled": 0,
+      "issues": [
+        "1 timestamp gap(s), 11 hour(s) missing (flagged, never interpolated)"
+      ]
+    },
+    {
+      "feed": "openaq",
+      "subject": "NSIT Dwarka, Delhi - CPCB",
+      "n_points": 50,
+      "start": "2026-12-11T22:30:00",
+      "end": "2026-12-14T17:30:00",
+      "monotonic": true,
+      "out_of_order_steps": 0,
+      "duplicate_timestamps": 0,
+      "gaps": [
+        {
+          "after": "2026-12-12T16:30:00",
+          "before": "2026-12-12T18:30:00",
+          "missing_hours": 1
+        },
+        {
+          "after": "2026-12-12T18:30:00",
+          "before": "2026-12-12T20:30:00",
+          "missing_hours": 1
+        },
+        {
+          "after": "2026-12-13T14:30:00",
+          "before": "2026-12-14T04:30:00",
+          "missing_hours": 13
+        },
+        {
+          "after": "2026-12-14T12:30:00",
+          "before": "2026-12-14T16:30:00",
+          "missing_hours": 3
+        }
+      ],
+      "future_timestamps": 0,
+      "non_finite_values": 0,
+      "out_of_range_values": 0,
+      "values_nulled": 0,
+      "issues": [
+        "4 timestamp gap(s), 18 hour(s) missing (flagged, never interpolated)"
+      ]
+    }
+  ],
+  "note": "No episode at the current tail of the series."
+}

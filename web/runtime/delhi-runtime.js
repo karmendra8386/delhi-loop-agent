@@ -235,19 +235,32 @@ export class Engine {
         signal: controller.signal,
       });
     } catch (err) {
+      clearTimeout(timer);
       throw new Error(
         err.name === "AbortError"
           ? "The model call timed out; nothing was run."
           : `Could not reach the model provider: ${err.message}`,
       );
-    } finally {
-      clearTimeout(timer);
     }
     if (!response.ok) {
+      clearTimeout(timer);
       const text = await response.text().catch(() => "");
       throw new Error(`The model provider refused the call (HTTP ${response.status}). ${text.slice(0, 200)}`);
     }
-    return this.readCompletion(response);
+    // The abort timer stays live while the body streams: a stalled
+    // stream aborts the pending read instead of hanging forever, so
+    // LIMITS.callTimeoutMs bounds the whole call, not just connect.
+    try {
+      return await this.readCompletion(response);
+    } catch (err) {
+      throw new Error(
+        err.name === "AbortError"
+          ? "The model call timed out; nothing was run."
+          : err.message || String(err),
+      );
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   async readCompletion(response) {
